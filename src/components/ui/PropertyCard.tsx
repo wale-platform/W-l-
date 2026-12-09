@@ -1,86 +1,104 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { MapPin, Bed, Bath, ShieldCheck, Heart } from 'lucide-react';
-import { Property } from '../../types';
-import { formatCurrency } from '../../lib/utils';
-import { motion } from 'motion/react';
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Eye, Rocket, Trash2 } from "lucide-react";
+
+import { Badge, Button, Card } from "@/components/ui";
 
 interface PropertyCardProps {
-  property: Property;
+  title: string;
+  price: number;
+  /** Shortlets are priced per night; everything else per year. */
+  rentalTerm?: "yearly" | "shortlet";
+  location: string;
+  status: "pending" | "approved" | "rejected";
+  onDelete: () => void;
+  /** Cover photo. */
+  image?: string;
+  /** Public listing page. */
+  href?: string;
+  /** End of an active paid boost, if any. */
+  boostedUntil?: string | null;
+  onBoost?: () => void;
 }
 
-export function PropertyCard({ property }: PropertyCardProps) {
+const statusCopy = {
+  pending: { tone: "warning", label: "Pending verification", note: "A WALE agent will check it soon." },
+  approved: { tone: "success", label: "Verified", note: "Live with the WALE badge." },
+  rejected: { tone: "danger", label: "Needs attention", note: "Contact us to fix this listing." },
+} as const;
+
+/** A listing as its owner sees it in "My properties". */
+export function PropertyCard({
+  title,
+  price,
+  rentalTerm = "yearly",
+  location,
+  status,
+  onDelete,
+  image,
+  href,
+  boostedUntil,
+  onBoost,
+}: PropertyCardProps) {
+  const copy = statusCopy[status];
+  // Captured once per mount; render must stay pure.
+  const [now] = useState(() => Date.now());
+  const boostActive = boostedUntil ? new Date(boostedUntil).getTime() > now : false;
+
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.3 }}
-      className="group bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-all architectural-border"
-    >
-      <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
-        <img 
-          src={property.images[0]} 
-          alt={property.title}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-        <div className="absolute top-4 left-4 flex flex-col gap-2">
-          <div className="px-3 py-1 bg-white/90 backdrop-blur-sm rounded-full text-xs font-medium text-gray-900 shadow-sm">
-            {property.type}
-          </div>
-          {property.verified && (
-            <div className="px-3 py-1 bg-primary/90 backdrop-blur-sm rounded-full text-xs font-medium text-white shadow-sm flex items-center gap-1">
-              <ShieldCheck size={14} />
-              Verified
-            </div>
+    <Card className="flex flex-col overflow-hidden">
+      <div className="relative aspect-[16/10] bg-ink-100">
+        {image && (
+          <Image src={image} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+        )}
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          <Badge tone={copy.tone}>{copy.label}</Badge>
+          {rentalTerm === "shortlet" && <Badge tone="brand">Shortlet</Badge>}
+          {boostActive && (
+            <Badge tone="brand">
+              <Rocket aria-hidden="true" className="size-3" /> Boosted
+            </Badge>
           )}
         </div>
-        <button className="absolute top-4 right-4 p-2 bg-white/90 backdrop-blur-sm rounded-full text-gray-600 hover:text-red-500 hover:bg-white transition-colors shadow-sm z-10">
-          <Heart size={18} />
-        </button>
       </div>
 
-      <div className="p-5">
-        <div className="mb-4">
-          <h3 className="font-semibold text-lg text-gray-900 line-clamp-1 mb-1 group-hover:text-primary transition-colors">
-            {property.title}
-          </h3>
-          <div className="flex items-center gap-1.5 text-sm text-gray-500 mb-2">
-            <MapPin size={16} className="text-primary/70" />
-            <span className="truncate">{property.location}</span>
-          </div>
-          <div className="text-xs text-gray-400">
-            {property.distanceToUniversity} to {property.universityNearby}
-          </div>
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <div>
+          <h3 className="line-clamp-2 text-base font-bold text-ink-900">{title}</h3>
+          <p className="mt-1 line-clamp-1 text-sm text-ink-500">{location}</p>
         </div>
+        <p className="text-lg font-extrabold text-ink-900">
+          ₦{price.toLocaleString("en-NG")} <span className="text-sm font-normal text-ink-500">
+            / {rentalTerm === "shortlet" ? "night" : "year"}
+          </span>
+        </p>
+        <p className="text-xs text-ink-500">
+          {boostActive
+            ? `Boosted until ${new Date(boostedUntil!).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })} — shown first in search.`
+            : copy.note}
+        </p>
 
-        <div className="flex items-center gap-4 py-4 border-y border-gray-100 mb-4">
-          <div className="flex items-center gap-1.5 text-sm text-gray-600">
-            <Bed size={18} className="text-gray-400" />
-            <span>{property.bedrooms} Bed</span>
-          </div>
-          <div className="flex items-center gap-1.5 text-sm text-gray-600">
-            <Bath size={18} className="text-gray-400" />
-            <span>{property.bathrooms} Bath</span>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-xs text-gray-500 mb-0.5">Per annum</div>
-            <div className="font-bold text-lg text-gray-900">
-              {formatCurrency(property.price)}
-            </div>
-          </div>
-          <Link 
-            to={`/properties/${property.id}`}
-            className="px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-primary transition-colors"
-          >
-            View Details
-          </Link>
+        <div className="mt-auto flex flex-wrap gap-2 pt-2">
+          {href && (
+            <Link href={href}>
+              <Button tone="outline" size="sm">
+                <Eye aria-hidden="true" className="size-4" /> View
+              </Button>
+            </Link>
+          )}
+          {onBoost && (
+            <Button size="sm" onClick={onBoost}>
+              <Rocket aria-hidden="true" className="size-4" /> {boostActive ? "Extend boost" : "Boost"}
+            </Button>
+          )}
+          <Button tone="ghost" size="sm" onClick={onDelete} className="text-danger hover:bg-danger-subtle">
+            <Trash2 aria-hidden="true" className="size-4" /> Delete
+          </Button>
         </div>
       </div>
-    </motion.div>
+    </Card>
   );
 }

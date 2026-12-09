@@ -1,68 +1,76 @@
-import React from 'react';
-import { cn } from '../../lib/utils';
-import { motion, HTMLMotionProps } from 'motion/react';
+import { forwardRef, type ButtonHTMLAttributes } from "react";
+import { Loader2 } from "lucide-react";
+import { variants } from "@/lib/utils/variants";
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'glass';
-  size?: 'sm' | 'md' | 'lg';
-  fullWidth?: boolean;
+const button = variants(
+  "inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap " +
+    "transition-colors duration-150 ease-out-soft " +
+    "disabled:pointer-events-none disabled:opacity-55",
+  {
+    tone: {
+      primary: "bg-brand-800 text-white hover:bg-brand-900 active:bg-brand-950",
+      secondary:
+        "bg-brand-50 text-brand-800 hover:bg-brand-100 active:bg-brand-200",
+      outline:
+        "border border-ink-200 bg-white text-ink-800 hover:bg-ink-50 hover:border-ink-300",
+      ghost: "text-ink-700 hover:bg-ink-100 hover:text-ink-900",
+      danger: "bg-danger text-white hover:brightness-95 active:brightness-90",
+    },
+    size: {
+      sm: "h-9 px-3.5 text-sm",
+      md: "h-11 px-5 text-sm",
+      lg: "h-12 px-6 text-base",
+    },
+    block: {
+      true: "w-full",
+      false: "",
+    },
+  },
+  { tone: "primary", size: "md", block: "false" },
+);
+
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  tone?: "primary" | "secondary" | "outline" | "ghost" | "danger";
+  size?: "sm" | "md" | "lg";
+  block?: boolean;
   isLoading?: boolean;
-  children: React.ReactNode;
-  className?: string;
+  /** Shown in place of children while loading, for screen readers and sighted users alike. */
+  loadingText?: string;
 }
 
-export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
-  className,
-  variant = 'primary',
-  size = 'md',
-  fullWidth = false,
-  isLoading = false,
-  children,
-  disabled,
-  type = 'button',
-  ...props
-}, ref) => {
-  const baseStyles = "inline-flex items-center justify-center rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:opacity-50 disabled:pointer-events-none relative overflow-hidden";
-  
-  const variants = {
-    primary: "bg-primary text-white hover:bg-primary-dark shadow-sm",
-    secondary: "bg-gray-900 text-white hover:bg-gray-800 shadow-sm",
-    outline: "border border-gray-200 bg-transparent hover:bg-gray-50 text-gray-900",
-    ghost: "bg-transparent hover:bg-gray-100 text-gray-700",
-    glass: "bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white/30",
-  };
-  
-  const sizes = {
-    sm: "h-9 px-4 text-sm",
-    md: "h-11 px-6 text-base",
-    lg: "h-14 px-8 text-lg",
-  };
-
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  {
+    tone,
+    size,
+    block,
+    isLoading = false,
+    loadingText,
+    disabled,
+    className,
+    children,
+    type = "button",
+    ...props
+  },
+  ref,
+) {
   return (
-    <motion.button
+    <button
       ref={ref}
       type={type}
-      whileHover={{ scale: disabled || isLoading ? 1 : 1.02 }}
-      whileTap={{ scale: disabled || isLoading ? 1 : 0.98 }}
-      className={cn(
-        baseStyles,
-        variants[variant],
-        sizes[size],
-        fullWidth && "w-full",
-        className
-      )}
+      // A loading button stays focusable but is not actionable; `aria-busy`
+      // tells assistive tech why, which `disabled` alone would not.
       disabled={disabled || isLoading}
-      {...(props as HTMLMotionProps<"button">)}
+      aria-busy={isLoading || undefined}
+      className={button({
+        tone,
+        size,
+        block: block ? "true" : "false",
+        className,
+      })}
+      {...props}
     >
-      {isLoading && (
-        <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-        </svg>
-      )}
-      {children}
-    </motion.button>
+      {isLoading && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
+      {isLoading && loadingText ? loadingText : children}
+    </button>
   );
 });
-
-Button.displayName = 'Button';

@@ -1,0 +1,300 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/*
+ * WALE Housing design tokens.
+ *
+ * Tailwind v4 is CSS-first: tokens declared in `@theme` become utilities
+ * (`--color-brand-600` -> `bg-brand-600`). There is deliberately no
+ * tailwind.config.js — adding one would split the source of truth.
+ *
+ * The brand scale is derived from the WALE burgundy logo.
+ */
+@theme {
+  --color-brand-50: #fdf4f7;
+  --color-brand-100: #f9eef2;
+  --color-brand-200: #f3dce4;
+  --color-brand-300: #e7b9c8;
+  --color-brand-400: #d58ca4;
+  --color-brand-500: #430c1f;
+  --color-brand-600: #b95b79;
+  --color-brand-700: #68132f;
+  --color-brand-800: #7a1737;
+  --color-brand-900: #561027;
+  --color-brand-950: #7a1737;
+
+  /* Warm sand accent — used sparingly for emphasis against all the green. */
+  --color-sand-50: #fbf8f1;
+  --color-sand-100: #f5eedd;
+  --color-sand-200: #ead9b8;
+  --color-sand-300: #dcbf8a;
+  --color-sand-400: #cfa463;
+  --color-sand-500: #c08d47;
+  --color-sand-600: #a4713a;
+
+  --color-ink-50: #f7f8f8;
+  --color-ink-100: #eeefef;
+  --color-ink-200: #d9dcdb;
+  --color-ink-300: #b8bebc;
+  --color-ink-400: #909996;
+  --color-ink-500: #717b78;
+  --color-ink-600: #5a6360;
+  --color-ink-700: #4a514f;
+  --color-ink-800: #3f4442;
+  --color-ink-900: #191d1c;
+  --color-ink-950: #0e1110;
+
+  /* Semantic aliases. Verification badges and alerts reference these
+   * rather than raw hues, so meaning stays stable if the palette shifts. */
+  --color-success: #1a7f4b;
+  --color-success-subtle: #e6f6ec;
+  --color-warning: #a3620a;
+  --color-warning-subtle: #fdf3e2;
+  --color-danger: #b42318;
+  --color-danger-subtle: #fdeceb;
+  --color-info: #175cd3;
+  --color-info-subtle: #eaf1fd;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-card: 0.875rem;
+  --radius-field: 0.625rem;
+
+  --shadow-card: 0 1px 2px 0 rgb(14 17 16 / 0.04), 0 4px 16px -4px rgb(14 17 16 / 0.08);
+  --shadow-lifted: 0 2px 4px 0 rgb(14 17 16 / 0.04), 0 12px 32px -8px rgb(14 17 16 / 0.14);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Gentle bob for decorative stickers (auth page). Disabled for users who
+     prefer reduced motion by the global rule at the end of this file. */
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-slow: float 8s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--float-rotate, 0deg));
+    }
+    50% {
+      transform: translateY(-10px) rotate(var(--float-rotate, 0deg));
+    }
+  }
+}
+
+/*
+ * Light-only for pass 1 so the brand reads consistently. The scaffold
+ * shipped a `prefers-color-scheme: dark` block that forced the whole site
+ * to near-black; it is intentionally gone. Tokens above are structured so
+ * a dark theme can be layered on later without touching components.
+ */
+:root {
+  --background: #ffffff;
+  --foreground: var(--color-ink-900);
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-ink-200);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    /* The scaffold hardcoded Arial here, discarding the loaded Geist
+     * variable font. Route through the token instead. */
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Single global focus treatment so every interactive element is
+   * keyboard-visible by default rather than per-component. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer utilities {
+  /* Skip-link: visually hidden until focused. */
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .wale-map-pin {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 3px solid #fff;
+    border-radius: 9999px 9999px 9999px 0;
+    box-shadow: 0 2px 8px rgb(14 17 16 / 0.3);
+    transform: rotate(-45deg);
+  }
+
+  .wale-map-pin--available,
+  .wale-map-key-swatch--available,
+  .wale-map-popup-status--available {
+    background: #16845b;
+  }
+
+  .wale-map-pin--limited,
+  .wale-map-key-swatch--limited,
+  .wale-map-popup-status--limited {
+    background: #c08d47;
+  }
+
+  .wale-map-pin--occupied,
+  .wale-map-key-swatch--occupied,
+  .wale-map-popup-status--occupied {
+    background: #667085;
+  }
+
+  .wale-map-pin--featured,
+  .wale-map-key-swatch--featured,
+  .wale-map-popup-status--featured {
+    background: #7a1737;
+  }
+
+  .wale-map-search-pin {
+    width: 1.5rem;
+    height: 1.5rem;
+    background: #175cd3;
+  }
+
+  .wale-map-key-swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    flex: 0 0 auto;
+    border: 2px solid #fff;
+    border-radius: 9999px;
+    box-shadow: 0 1px 4px rgb(14 17 16 / 0.25);
+  }
+
+  .wale-map-property-popup .leaflet-popup-content {
+    width: 170px !important;
+    margin: 0;
+  }
+
+  .wale-map-property-popup--below {
+    margin-top: 20px;
+    margin-bottom: 0;
+  }
+
+  .wale-map-property-popup--below .leaflet-popup-tip-container {
+    top: 0;
+    bottom: auto;
+    transform: rotate(180deg);
+  }
+
+  .wale-map-popup-card {
+    display: block;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    color: #1b2220;
+    text-decoration: none;
+  }
+
+  .wale-map-popup-details-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .wale-map-popup-directions {
+    display: block;
+    width: calc(100% - 1rem);
+    margin: 0 0.5rem 0.5rem;
+    border-radius: 0.4rem;
+    border: 0;
+    background: #7a1737;
+    padding: 0.4rem 0.6rem;
+    color: #fff;
+    cursor: pointer;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .wale-map-popup-directions:hover,
+  .wale-map-popup-directions:focus-visible {
+    background: #5e112a;
+  }
+
+  .wale-map-popup-image {
+    display: block;
+    width: 100%;
+    height: 60px;
+    object-fit: cover;
+  }
+
+  .wale-map-popup-content {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.4rem;
+  }
+
+  .wale-map-popup-status {
+    width: fit-content;
+    border-radius: 9999px;
+    padding: 0.1rem 0.4rem;
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 700;
+  }
+
+  .wale-map-popup-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .wale-map-popup-details {
+    overflow: hidden;
+    color: #667085;
+    font-size: 0.64rem;
+    line-height: 1.4;
+    margin: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wale-map-popup-price {
+    color: #7a1737;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

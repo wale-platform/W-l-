@@ -1,98 +1,89 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { Building2, Twitter, Instagram, Linkedin, Mail, ArrowRight } from 'lucide-react';
-import { Button } from '../ui/Button';
+"use client";
+
+import Link from "next/link";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
+import { Container } from "./Container";
+import { siteConfig, footerNav } from "@/config/site";
+import { dashboardPath, useSession } from "@/lib/auth/client-session";
 
 export function Footer() {
+  const { data: user } = useSession();
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="bg-gray-950 text-gray-400 pt-20 pb-8 border-t border-gray-900 relative overflow-hidden">
-      {/* Subtle blueprint overlay */}
-      <div className="absolute inset-0 bg-blueprint-dark opacity-5 pointer-events-none"></div>
-      
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 mb-16">
-          
-          <div className="lg:col-span-2">
-            <Link to="/" className="flex items-center gap-2 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white">
-                <Building2 size={24} strokeWidth={1.5} />
-              </div>
-              <span className="text-2xl font-bold tracking-tight text-white">WALE</span>
+    <footer className="border-t border-ink-100 bg-ink-50/60">
+      <Container size="wide">
+        <div className="grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-5 lg:gap-8">
+          <div className="flex flex-col gap-4 lg:col-span-2">
+            <Link
+              href={user ? dashboardPath(user.role) : "/"}
+              aria-label={user ? "Go to your dashboard" : "WALE Housing — home"}
+              className="w-fit rounded-field"
+            >
+              <Logo />
             </Link>
-            <p className="text-sm text-gray-400 mb-8 max-w-xs leading-relaxed">
-              Find trusted homes. Connect directly with landlords. Rent with confidence. Starting with Kwara State.
+            <p className="max-w-sm text-sm leading-6 text-ink-600">
+              {siteConfig.description}
             </p>
-            
-            {/* Newsletter */}
-            <div className="mb-8">
-              <h5 className="text-sm font-semibold text-white mb-3">Subscribe to Newsletter</h5>
-              <div className="flex gap-2">
-                <input 
-                  type="email" 
-                  placeholder="Enter your email" 
-                  className="bg-gray-900 border border-gray-800 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-primary w-full"
-                />
-                <Button size="sm" className="px-4">
-                  <ArrowRight size={16} />
-                </Button>
-              </div>
-            </div>
 
-            <div className="flex gap-4">
-              <a href="#" className="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-gray-400 hover:bg-primary hover:text-white transition-all"><Twitter size={18} /></a>
-              <a href="#" className="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-gray-400 hover:bg-primary hover:text-white transition-all"><Instagram size={18} /></a>
-              <a href="#" className="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-gray-400 hover:bg-primary hover:text-white transition-all"><Linkedin size={18} /></a>
-            </div>
-          </div>
-
-          <div>
-            <h4 className="text-white font-semibold mb-6">Company</h4>
-            <ul className="space-y-4 text-sm">
-              <li><Link to="#" className="hover:text-primary transition-colors">About WALE</Link></li>
-              <li><Link to="#" className="hover:text-primary transition-colors">Mission</Link></li>
-              <li><Link to="#" className="hover:text-primary transition-colors">Roadmap</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-white font-semibold mb-6">Product</h4>
-            <ul className="space-y-4 text-sm">
-              <li><Link to="/properties" className="hover:text-primary transition-colors">Browse Properties</Link></li>
-              <li><Link to="#" className="hover:text-primary transition-colors">Book Inspection</Link></li>
-              <li><Link to="#" className="hover:text-primary transition-colors">Saved Homes</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-white font-semibold mb-6">Resources</h4>
-            <ul className="space-y-4 text-sm">
-              <li><Link to="#" className="hover:text-primary transition-colors">Housing Guide</Link></li>
-              <li><Link to="#" className="hover:text-primary transition-colors">Safety Tips</Link></li>
-              <li><Link to="#" className="hover:text-primary transition-colors">Rental Checklist</Link></li>
-              <li><Link to="#" className="hover:text-primary transition-colors">Campus Areas</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-white font-semibold mb-6">Contact & Legal</h4>
-            <ul className="space-y-4 text-sm">
+            <ul className="flex flex-col gap-2 text-sm text-ink-600">
               <li className="flex items-center gap-2">
-                <Mail size={16} className="text-gray-500" />
-                <a href="mailto:hello@wale.app" className="hover:text-primary transition-colors">hello@wale.app</a>
+                <Mail aria-hidden="true" className="size-4 text-brand-600" />
+                <a
+                  href={`mailto:${siteConfig.contact.email}`}
+                  className="rounded transition-colors hover:text-brand-700"
+                >
+                  {siteConfig.contact.email}
+                </a>
               </li>
-              <li><Link to="#" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
-              <li><Link to="#" className="hover:text-primary transition-colors">Terms of Service</Link></li>
+              <li className="flex items-center gap-2">
+                <Phone aria-hidden="true" className="size-4 text-brand-600" />
+                <a
+                  href={`tel:${siteConfig.contact.phone.replace(/\s/g, "")}`}
+                  className="rounded transition-colors hover:text-brand-700"
+                >
+                  {siteConfig.contact.phone}
+                </a>
+              </li>
+              <li className="flex items-center gap-2">
+                <MapPin aria-hidden="true" className="size-4 text-brand-600" />
+                {siteConfig.contact.address}
+              </li>
             </ul>
           </div>
+
+          {footerNav.map((group) => (
+            <nav key={group.heading} aria-labelledby={`footer-${group.heading}`}>
+              <h2
+                id={`footer-${group.heading}`}
+                className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-900"
+              >
+                {group.heading}
+              </h2>
+              <ul className="mt-4 flex flex-col gap-2.5">
+                {group.links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="rounded text-sm text-ink-600 transition-colors hover:text-brand-700"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
 
-        <div className="border-t border-gray-900 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-600">
-          <p>© {new Date().getFullYear()} WALE Housing Ecosystem. All rights reserved.</p>
-          <div className="flex gap-6">
-            <span>Built for Nigerian Students</span>
-          </div>
+        <div className="flex flex-col gap-3 border-t border-ink-200 py-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-ink-500">
+            &copy; {year} {siteConfig.name}. All rights reserved.
+          </p>
+          <p className="text-sm text-ink-500">{siteConfig.tagline}</p>
         </div>
-      </div>
+      </Container>
     </footer>
   );
 }
