@@ -25,6 +25,7 @@ import {
   toast,
 } from "@/components/ui";
 import { PropertyImagePicker, type PickedImage } from "@/components/property/PropertyImagePicker";
+import { PropertyVideoPicker } from "@/components/property/PropertyVideoPicker";
 import { propertyApi } from "@/lib/api/property";
 import { PROPERTY_TYPES, RENTAL_TERMS, propertyInputSchema } from "@/lib/api/schemas";
 import { todayDateInputValue } from "@/lib/utils/format";
@@ -47,6 +48,7 @@ export default function UploadPropertyPage() {
   const queryClient = useQueryClient();
   const { data: user } = useSession();
   const [images, setImages] = useState<PickedImage[]>([]);
+  const [video, setVideo] = useState<File | null>(null);
   const [imagesError, setImagesError] = useState("");
 
   const {
@@ -85,6 +87,7 @@ export default function UploadPropertyPage() {
             .filter(Boolean),
         },
         images.map((image) => image.file),
+        video,
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["myProperties"] });
@@ -211,7 +214,7 @@ export default function UploadPropertyPage() {
 
                 <div className="flex flex-col gap-1.5">
                   <p className="text-sm font-medium text-ink-800">
-                    Photos<span className="ml-0.5 text-danger" aria-hidden="true">*</span>
+                    Photos (up to 3)<span className="ml-0.5 text-danger" aria-hidden="true">*</span>
                   </p>
                   <PropertyImagePicker
                     images={images}
@@ -222,6 +225,11 @@ export default function UploadPropertyPage() {
                     error={imagesError}
                     disabled={mutation.isPending}
                   />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <p className="text-sm font-medium text-ink-800">Video (optional)</p>
+                  <PropertyVideoPicker video={video} onChange={setVideo} disabled={mutation.isPending} />
                 </div>
 
                 <div className="grid gap-6 md:grid-cols-2">

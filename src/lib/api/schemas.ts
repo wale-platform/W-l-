@@ -84,6 +84,7 @@ export const propertySchema = z.object({
   // Either an absolute CDN URL (Cloudinary, in production) or a root-relative
   // path (the local mock imagery), so `.url()` would be wrong here.
   images: z.array(z.string().min(1)),
+  videos: z.array(z.string().min(1)).optional(),
   amenities: z.array(z.string()),
   coordinates: z
     .object({
@@ -101,6 +102,10 @@ export const propertySchema = z.object({
     phone: z.string(),
     email: z.string().email().optional(),
   }),
+  uploadedBy: z.object({
+    name: z.string(),
+    role: z.enum(["student", "landlord", "lawyer", "tenant", "admin"]),
+  }).optional(),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
 });
@@ -288,8 +293,8 @@ export type AuthUser = z.infer<typeof authUserSchema>;
 /* -------------------------------------------------------- Listing input -- */
 
 /**
- * What a landlord / lawyer / tenant submits for a new listing. Images are
- * sent alongside as multipart files and validated separately on the server.
+ * What a landlord / lawyer / tenant / admin submits for a new listing. Media
+ * is sent alongside as multipart files and validated separately on the server.
  */
 export const propertyInputSchema = z.object({
   title: z.string().trim().min(5, "Title must be at least 5 characters").max(120),
@@ -329,16 +334,19 @@ export const propertyInputSchema = z.object({
     .trim()
     .regex(/^(\+234|0)[789]\d{9}$/, "Invalid Nigerian phone number")
     .optional(),
+  contactEmail: z.string().trim().email("Invalid contact email").max(254).optional(),
 });
 
 export type PropertyInput = z.infer<typeof propertyInputSchema>;
 export type PropertyInputValues = z.input<typeof propertyInputSchema>;
 
 /** Upload limits shared by the form and the route handler. */
-export const PROPERTY_IMAGE_LIMITS = {
-  maxCount: 8,
-  maxBytes: 5 * 1024 * 1024,
-  types: ["image/jpeg", "image/png", "image/webp"],
+export const PROPERTY_MEDIA_LIMITS = {
+  maxImages: 3,
+  imageMaxBytes: 5 * 1024 * 1024,
+  videoMaxBytes: 50 * 1024 * 1024,
+  imageTypes: ["image/jpeg", "image/png", "image/webp"],
+  videoTypes: ["video/mp4", "video/webm"],
 } as const;
 
 

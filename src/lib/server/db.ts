@@ -304,4 +304,17 @@ async function createSchema() {
     CREATE INDEX IF NOT EXISTS property_images_property_id_idx
     ON property_images (property_id, position)
   `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS property_videos (
+      id TEXT PRIMARY KEY,
+      property_id TEXT NOT NULL REFERENCES properties (id) ON DELETE CASCADE,
+      content_type VARCHAR(40) NOT NULL,
+      data BYTEA NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await sql`
+    CREATE INDEX IF NOT EXISTS property_videos_property_id_idx
+    ON property_videos (property_id)
+  `;
 }

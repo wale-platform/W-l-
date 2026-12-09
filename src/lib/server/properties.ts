@@ -34,10 +34,17 @@ interface PropertyRow {
   created_at: string | Date;
   updated_at: string | Date;
   image_ids: string[];
+  video_ids: string[];
+  uploader_name: string;
+  uploader_role: NonNullable<Property["uploadedBy"]>["role"];
 }
 
 export function propertyImageUrl(imageId: string): string {
   return `/api/property-images/${imageId}`;
+}
+
+export function propertyVideoUrl(videoId: string): string {
+  return `/api/property-videos/${videoId}`;
 }
 
 function toDateOnly(value: string | Date): string {
@@ -69,6 +76,7 @@ export function toProperty(row: PropertyRow): Property & { ownerId: string } {
     featured: row.boosted_until ? new Date(row.boosted_until).getTime() > Date.now() : false,
     availableDate: toDateOnly(row.available_date),
     images: row.image_ids.map(propertyImageUrl),
+    videos: row.video_ids.map(propertyVideoUrl),
     amenities: row.amenities,
     source: row.source,
     landlord: {
@@ -76,6 +84,7 @@ export function toProperty(row: PropertyRow): Property & { ownerId: string } {
       phone: row.contact_phone,
       email: row.contact_email ?? undefined,
     },
+    uploadedBy: { name: row.uploader_name, role: row.uploader_role },
     createdAt: new Date(row.created_at).toISOString(),
     updatedAt: new Date(row.updated_at).toISOString(),
   };
@@ -95,12 +104,17 @@ export async function listDbProperties(options: { ownerId?: string } = {}) {
   const ownerId = options.ownerId ?? null;
 
   const rows = (await sql`
-    SELECT p.*,
+    SELECT p.*, u.full_name AS uploader_name, u.role AS uploader_role,
       COALESCE(
         (SELECT json_agg(i.id ORDER BY i.position) FROM property_images i WHERE i.property_id = p.id),
         '[]'::json
-      ) AS image_ids
+      ) AS image_ids,
+      COALESCE(
+        (SELECT json_agg(v.id ORDER BY v.created_at) FROM property_videos v WHERE v.property_id = p.id),
+        '[]'::json
+      ) AS video_ids
     FROM properties p
+    JOIN users u ON u.id = p.owner_id
     WHERE ${ownerId}::text IS NULL OR p.owner_id = ${ownerId}
     ORDER BY p.created_at DESC
   `) as PropertyRow[];
@@ -113,12 +127,17 @@ export async function getDbProperty(id: string) {
   await ensureSchema();
 
   const rows = (await getSql()`
-    SELECT p.*,
+    SELECT p.*, u.full_name AS uploader_name, u.role AS uploader_role,
       COALESCE(
         (SELECT json_agg(i.id ORDER BY i.position) FROM property_images i WHERE i.property_id = p.id),
         '[]'::json
-      ) AS image_ids
+      ) AS image_ids,
+      COALESCE(
+        (SELECT json_agg(v.id ORDER BY v.created_at) FROM property_videos v WHERE v.property_id = p.id),
+        '[]'::json
+      ) AS video_ids
     FROM properties p
+    JOIN users u ON u.id = p.owner_id
     WHERE p.id = ${id}
     LIMIT 1
   `) as PropertyRow[];

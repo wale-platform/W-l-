@@ -201,15 +201,20 @@ mobile) with role-specific links, and a header showing the user's name, role,
 wallet balance and notification bell. Visitors who aren't logged in see the
 marketing navbar instead (`SiteChrome`).
 
-### Landlords upload listings with photos
+### Listing uploads and moderation
 
-Landlords, lawyers and outgoing tenants submit listings with 1–8 photos as a
-multipart `POST /api/properties`. Photos are downscaled in the browser to
-1600px JPEGs, checked by file signature on the server, stored in
-`property_images`, and served from `/api/property-images/[id]`. New listings
-start unverified; admins verify them with `PATCH /api/properties/[id]`, and
-owners can delete their own. Submitted listings are merged with the bundled
-sample listings in search results.
+Landlords, lawyers, outgoing tenants and admins can submit listings with up to
+3 photos (5 MB each) and one optional MP4/WebM video (up to 50 MB) as multipart
+`POST /api/properties`. Photos are downscaled in the browser to 1600px JPEGs
+and checked by file signature on the server; videos are also signature-checked.
+Photos and videos are stored in `property_images` and `property_videos`,
+respectively, and served from `/api/property-images/[id]` and
+`/api/property-videos/[id]`. Every submitted listing starts unverified.
+Admins can upload any apartment type at `/admin/listings/upload`, see who
+uploaded each listing in the moderation dashboard, and verify listings with
+`PATCH /api/properties/[id]`. Public listing cards and details also show the
+uploader's account name. Submitted listings are merged with the bundled sample
+listings in search results.
 
 ### Zod schemas are the single source of truth
 

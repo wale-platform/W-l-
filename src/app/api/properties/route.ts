@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { properties } from "@/lib/fixtures/properties";
 import {
   LISTING_ROLES,
-  PROPERTY_IMAGE_LIMITS,
+  PROPERTY_MEDIA_LIMITS,
   propertyInputSchema,
   type Property,
 } from "@/lib/api/schemas";
@@ -117,7 +117,8 @@ export async function GET(request: NextRequest) {
 /* ------------------------------------------------------------- Create -- */
 
 const MAX_REQUEST_BYTES =
-  PROPERTY_IMAGE_LIMITS.maxCount * PROPERTY_IMAGE_LIMITS.maxBytes + 1024 * 1024;
+  PROPERTY_MEDIA_LIMITS.maxImages * PROPERTY_MEDIA_LIMITS.imageMaxBytes +
+  PROPERTY_MEDIA_LIMITS.videoMaxBytes + 1024 * 1024;
 
 /**
  * Identify the image format from its first bytes rather than trusting the
@@ -136,19 +137,33 @@ function sniffImageType(bytes: Uint8Array): string | null {
   return null;
 }
 
+function sniffVideoType(bytes: Uint8Array): string | null {
+  if (bytes.length >= 12 && String.fromCharCode(...bytes.subarray(4, 8)) === "ftyp") {
+    return "video/mp4";
+  }
+  if (
+    bytes.length >= 4 &&
+    bytes[0] === 0x1a && bytes[1] === 0x45 &&
+    bytes[2] === 0xdf && bytes[3] === 0xa3
+  ) {
+    return "video/webm";
+  }
+  return null;
+}
+
 /**
  * Submit a listing. Multipart body: `data` is the JSON listing details and
- * `images` holds 1–8 photos. New listings start unverified until an admin
- * inspects them.
+ * `images` holds 1–3 photos, with one optional `video`. New listings start
+ * unverified until an admin inspects them.
  */
 export async function POST(request: Request) {
-  const auth = await requireUser(LISTING_ROLES);
+  const auth = await requireUser([...LISTING_ROLES, "admin"]);
   if (auth instanceof NextResponse) return auth;
   const user = auth;
 
   const declaredLength = Number(request.headers.get("content-length"));
   if (declaredLength > MAX_REQUEST_BYTES) {
-    return jsonResponse({ message: "The upload is too large. Use fewer or smaller photos." }, 413);
+    return jsonResponse({ message: "The upload is too large. Use fewer or smaller media files." }, 413);
   }
 
   let form: FormData;
@@ -182,19 +197,24 @@ export async function POST(request: Request) {
   }
 
   const files = form.getAll("images").filter((value): value is File => value instanceof File);
+  const videoFiles = form.getAll("video").filter((value): value is File => value instanceof File && value.size > 0);
+  const video = videoFiles[0] ?? null;
   if (files.length === 0) {
     return jsonResponse({ message: "Add at least one photo of the property.", field: "images" }, 422);
   }
-  if (files.length > PROPERTY_IMAGE_LIMITS.maxCount) {
+  if (files.length > PROPERTY_MEDIA_LIMITS.maxImages) {
     return jsonResponse(
-      { message: `Add no more than ${PROPERTY_IMAGE_LIMITS.maxCount} photos.`, field: "images" },
+      { message: `Add no more than ${PROPERTY_MEDIA_LIMITS.maxImages} photos.`, field: "images" },
       422,
     );
+  }
+  if (videoFiles.length > 1) {
+    return jsonResponse({ message: "Add no more than one video.", field: "video" }, 422);
   }
 
   const images: { contentType: string; base64: string }[] = [];
   for (const file of files) {
-    if (file.size > PROPERTY_IMAGE_LIMITS.maxBytes) {
+    if (file.size > PROPERTY_MEDIA_LIMITS.imageMaxBytes) {
       return jsonResponse({ message: `"${file.name}" is larger than 5 MB.`, field: "images" }, 422);
     }
     const bytes = new Uint8Array(await file.arrayBuffer());
@@ -208,12 +228,26 @@ export async function POST(request: Request) {
     images.push({ contentType, base64: Buffer.from(bytes).toString("base64") });
   }
 
+  let uploadedVideo: { contentType: string; base64: string } | null = null;
+  if (video) {
+    if (video.size > PROPERTY_MEDIA_LIMITS.videoMaxBytes) {
+      return jsonResponse({ message: `"${video.name}" is larger than 50 MB.`, field: "video" }, 422);
+    }
+    const bytes = new Uint8Array(await video.arrayBuffer());
+    const contentType = sniffVideoType(bytes);
+    if (!contentType) {
+      return jsonResponse({ message: `"${video.name}" isn't a supported MP4 or WebM video.`, field: "video" }, 422);
+    }
+    uploadedVideo = { contentType, base64: Buffer.from(bytes).toString("base64") };
+  }
+
   const propertyId = newId("lst"); // matches DB_LISTING_PREFIX
-  // Landlord accounts are shared by owners and agents; they say which.
   const source =
-    user.role === "landlord" && input.listedAs === "agent"
-      ? "agent"
-      : (user.role as (typeof LISTING_ROLES)[number]);
+    user.role === "admin"
+      ? "wale"
+      : user.role === "landlord" && input.listedAs === "agent"
+        ? "agent"
+        : (user.role as (typeof LISTING_ROLES)[number]);
 
   try {
     const sql = getSql();
@@ -229,16 +263,22 @@ export async function POST(request: Request) {
         ${input.availableDate}, ${JSON.stringify(input.amenities)}::jsonb,
         ${input.contactName ?? user.fullName},
         ${contactPhone},
-        ${user.email}
+        ${input.contactEmail ?? (user.role === "admin" ? null : user.email)}
       )
     `;
 
     try {
-      // One statement per photo keeps each request to the database small.
+      // One statement per media item keeps each database request bounded.
       for (const [position, image] of images.entries()) {
         await sql`
           INSERT INTO property_images (id, property_id, position, content_type, data)
           VALUES (${newId("img")}, ${propertyId}, ${position}, ${image.contentType}, decode(${image.base64}, 'base64'))
+        `;
+      }
+      if (uploadedVideo) {
+        await sql`
+          INSERT INTO property_videos (id, property_id, content_type, data)
+          VALUES (${newId("vid")}, ${propertyId}, ${uploadedVideo.contentType}, decode(${uploadedVideo.base64}, 'base64'))
         `;
       }
     } catch (error) {

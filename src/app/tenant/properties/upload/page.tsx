@@ -16,6 +16,7 @@ import {
   toast,
 } from "@/components/ui";
 import { PropertyImagePicker, type PickedImage } from "@/components/property/PropertyImagePicker";
+import { PropertyVideoPicker } from "@/components/property/PropertyVideoPicker";
 import { propertyApi } from "@/lib/api/property";
 import { PROPERTY_TYPES, type PropertyType } from "@/lib/api/schemas";
 import { formatPropertyType, todayDateInputValue } from "@/lib/utils/format";
@@ -24,6 +25,7 @@ export default function UploadApartmentPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [images, setImages] = useState<PickedImage[]>([]);
+  const [video, setVideo] = useState<File | null>(null);
   const [address, setAddress] = useState("");
   const [price, setPrice] = useState("");
   const [apartmentType, setApartmentType] = useState<PropertyType | "">("");
@@ -58,7 +60,7 @@ export default function UploadApartmentPage() {
         university: "unilorin",
         availableDate: moveOutDate,
         amenities: ["Prepaid meter", "Water supply"],
-      }, images.map((image) => image.file));
+      }, images.map((image) => image.file), video);
 
       toast.success("Listing submitted", {
         description: "Your outgoing apartment details have been submitted and are pending verification.",
@@ -179,6 +181,10 @@ export default function UploadApartmentPage() {
                 <div className="flex flex-col gap-2">
                   <p className="text-sm font-medium text-ink-800">Photos</p>
                   <PropertyImagePicker images={images} onChange={setImages} disabled={isLoading} />
+                  <div className="flex flex-col gap-1.5">
+                    <p className="text-sm font-medium text-ink-800">Video (optional)</p>
+                    <PropertyVideoPicker video={video} onChange={setVideo} disabled={isLoading} />
+                  </div>
                 </div>
 
                 <div className="flex justify-end gap-3 pt-2">

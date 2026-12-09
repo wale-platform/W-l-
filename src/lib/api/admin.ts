@@ -47,7 +47,8 @@ export interface AdminListing {
   createdAt: string;
   image: string | null;
   inspections: number;
-  owner: { id: string; name: string; email: string; phone: string };
+  uploadedBy: { id: string; name: string; email: string; role: AuthRole };
+  host: { name: string; email: string | null; phone: string };
 }
 
 export interface AdminPayment {

@@ -16,6 +16,7 @@ import {
   toast,
 } from "@/components/ui";
 import { PropertyImagePicker, type PickedImage } from "@/components/property/PropertyImagePicker";
+import { PropertyVideoPicker } from "@/components/property/PropertyVideoPicker";
 import { propertyApi } from "@/lib/api/property";
 import { PROPERTY_TYPES, RENTAL_TERMS, type PropertyType, type RentalTerm } from "@/lib/api/schemas";
 
@@ -23,6 +24,7 @@ export default function LawyerUploadPropertyPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [images, setImages] = useState<PickedImage[]>([]);
+  const [video, setVideo] = useState<File | null>(null);
   const [propertyName, setPropertyName] = useState("");
   const [landlordName, setLandlordName] = useState("");
   const [price, setPrice] = useState("");
@@ -62,7 +64,7 @@ export default function LawyerUploadPropertyPage() {
         availableDate: new Date().toISOString().split("T")[0],
         amenities: ["Prepaid meter", "Water borehole", "Gated compound"],
         contactName: landlordName,
-      }, images.map((image) => image.file));
+      }, images.map((image) => image.file), video);
 
       toast.success("Listing submitted", {
         description: "The property listing has been submitted successfully and is pending review.",
@@ -213,6 +215,10 @@ export default function LawyerUploadPropertyPage() {
                 <div className="flex flex-col gap-2">
                   <p className="text-sm font-medium text-ink-800">Photos</p>
                   <PropertyImagePicker images={images} onChange={setImages} disabled={isLoading} />
+                  <div className="flex flex-col gap-1.5">
+                    <p className="text-sm font-medium text-ink-800">Video (optional)</p>
+                    <PropertyVideoPicker video={video} onChange={setVideo} disabled={isLoading} />
+                  </div>
                 </div>
 
                 <Button type="submit" isLoading={isLoading} loadingText="Submitting...">

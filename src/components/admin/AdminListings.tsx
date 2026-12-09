@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, Rocket, ShieldCheck, ShieldOff, Trash2 } from "lucide-react";
+import { Eye, Plus, Rocket, ShieldCheck, ShieldOff, Trash2 } from "lucide-react";
 import {
   AdminPageHeader,
   EmptyState,
@@ -62,6 +62,11 @@ export function AdminListings({ initialStatus = "" }: { initialStatus?: StatusFi
       <AdminPageHeader
         title={initialStatus === "pending" ? "Verify listings" : "Listings"}
         lead="Review submitted listings, verify them after an in-person check, or remove ones that break the rules."
+        actions={
+          <Link href="/admin/listings/upload">
+            <Button><Plus aria-hidden="true" className="size-4" /> Upload listing</Button>
+          </Link>
+        }
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -111,7 +116,10 @@ export function AdminListings({ initialStatus = "" }: { initialStatus?: StatusFi
                         {listing.rentalTerm === "shortlet" ? "Shortlet · " : ""}{formatPropertyType(listing.type)} · {formatRent(listing.price, listing.rentalTerm)} · {listing.location}
                       </p>
                       <p className="mt-0.5 truncate text-xs text-ink-500">
-                        By {listing.owner.name} ({listing.source}) · {listing.owner.email} · {listing.owner.phone}
+                        Uploaded by {listing.uploadedBy.name} ({listing.uploadedBy.role}) · {listing.uploadedBy.email}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-ink-500">
+                        Host contact: {listing.host.name} · {listing.host.phone}{listing.host.email ? ` · ${listing.host.email}` : ""}
                       </p>
                       <p className="mt-0.5 text-xs text-ink-400">
                         Submitted {formatDay(listing.createdAt)} · {listing.inspections} inspection request
@@ -157,8 +165,8 @@ export function AdminListings({ initialStatus = "" }: { initialStatus?: StatusFi
       </Panel>
 
       <p className="text-xs text-ink-500">
-        WALE&apos;s built-in sample listings aren&apos;t shown here; this page covers listings submitted by landlords,
-        lawyers and outgoing tenants.
+        WALE&apos;s bundled sample listings aren&apos;t shown here. Listings added by admins, landlords,
+        lawyers and outgoing tenants appear in this list.
       </p>
 
       <ConfirmDialog

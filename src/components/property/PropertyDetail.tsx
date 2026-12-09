@@ -223,6 +223,20 @@ export function PropertyDetail({ id }: { id: string }) {
                 ))}
               </div>
             )}
+            {property.videos?.map((video) => (
+              <video
+                key={video}
+                controls
+                preload="metadata"
+                playsInline
+                poster={property.images[0]}
+                className="w-full rounded-card border border-ink-200 bg-black"
+                aria-label={`Video tour of ${property.title}`}
+              >
+                <source src={video} />
+                Your browser does not support video playback.
+              </video>
+            ))}
           </div>
 
           {/* Title & Core Meta */}
@@ -235,6 +249,9 @@ export function PropertyDetail({ id }: { id: string }) {
                 <MapPin className="size-4 shrink-0 text-ink-400" />
                 <span>{property.address}, {property.city}, {property.state} State</span>
               </p>
+              {property.uploadedBy && (
+                <p className="text-sm text-ink-500">Uploaded by {property.uploadedBy.name}</p>
+              )}
             </div>
 
             <div className="flex flex-wrap gap-4 text-sm text-ink-700">

@@ -87,6 +87,9 @@ export function PropertyCard({ property }: { property: Property }) {
           <span className="size-1.5 rounded-full bg-brand-500" />
           {formatSource(property.source)}
         </div>
+        {property.uploadedBy && (
+          <p className="text-xs text-ink-500">Uploaded by {property.uploadedBy.name}</p>
+        )}
 
         <p className="mt-auto pt-2 text-lg font-semibold text-brand-800">
           {formatRent(property.price, property.rentalTerm)}

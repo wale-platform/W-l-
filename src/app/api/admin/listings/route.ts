@@ -6,7 +6,7 @@ import { jsonResponse, requireUser, serverErrorResponse } from "@/lib/server/ses
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Submitted listings with their owners: `?status=pending|verified`, `?q=`. */
+/** Submitted listings with their uploaders and host contacts: `?status=pending|verified`, `?q=`. */
 export async function GET(request: NextRequest) {
   const auth = await requireUser(["admin"]);
   if (auth instanceof NextResponse) return auth;
@@ -18,8 +18,8 @@ export async function GET(request: NextRequest) {
   try {
     const rows = await getSql()`
       SELECT p.id, p.title, p.price, p.rental_term, p.type, p.address, p.city, p.state, p.university, p.source,
-             p.verified, p.created_at, p.contact_phone, p.boosted_until,
-             u.id AS owner_id, u.full_name AS owner_name, u.email AS owner_email,
+             p.verified, p.created_at, p.contact_name, p.contact_phone, p.contact_email, p.boosted_until,
+             u.id AS uploader_id, u.full_name AS uploader_name, u.email AS uploader_email, u.role AS uploader_role,
              (SELECT i.id FROM property_images i WHERE i.property_id = p.id ORDER BY i.position LIMIT 1) AS cover_id,
              (SELECT COUNT(*) FROM inspections x WHERE x.property_id = p.id)::int AS inspections
       FROM properties p
@@ -48,7 +48,8 @@ export async function GET(request: NextRequest) {
         createdAt: new Date(row.created_at).toISOString(),
         image: row.cover_id ? propertyImageUrl(row.cover_id) : null,
         inspections: row.inspections,
-        owner: { id: row.owner_id, name: row.owner_name, email: row.owner_email, phone: row.contact_phone },
+        uploadedBy: { id: row.uploader_id, name: row.uploader_name, email: row.uploader_email, role: row.uploader_role },
+        host: { name: row.contact_name, email: row.contact_email, phone: row.contact_phone },
       })),
     );
   } catch (error) {

@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
-import { PROPERTY_IMAGE_LIMITS } from "@/lib/api/schemas";
+import { PROPERTY_MEDIA_LIMITS } from "@/lib/api/schemas";
 import { resizeImage } from "@/lib/utils/image";
 import { cn } from "@/lib/utils/cn";
 
@@ -19,7 +19,7 @@ interface PropertyImagePickerProps {
   disabled?: boolean;
 }
 
-const ACCEPTED: readonly string[] = PROPERTY_IMAGE_LIMITS.types;
+const ACCEPTED: readonly string[] = PROPERTY_MEDIA_LIMITS.imageTypes;
 
 function readAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -42,7 +42,7 @@ export function PropertyImagePicker({ images, onChange, error, disabled }: Prope
   const [isProcessing, setIsProcessing] = useState(false);
   const [rejection, setRejection] = useState("");
 
-  const remaining = PROPERTY_IMAGE_LIMITS.maxCount - images.length;
+  const remaining = PROPERTY_MEDIA_LIMITS.maxImages - images.length;
 
   const handleSelect = async (selected: FileList | null) => {
     if (!selected?.length) return;
@@ -56,13 +56,13 @@ export function PropertyImagePicker({ images, onChange, error, disabled }: Prope
     const problems: string[] = [];
     if (unsupported.length) problems.push("Only JPEG, PNG and WebP photos can be uploaded.");
     if (supported.length > accepted.length) {
-      problems.push(`You can add up to ${PROPERTY_IMAGE_LIMITS.maxCount} photos.`);
+      problems.push(`You can add up to ${PROPERTY_MEDIA_LIMITS.maxImages} photos.`);
     }
 
     setIsProcessing(true);
     try {
       const resized = await Promise.all(accepted.map((file) => resizeImage(file)));
-      const fitting = resized.filter((file) => file.size <= PROPERTY_IMAGE_LIMITS.maxBytes);
+      const fitting = resized.filter((file) => file.size <= PROPERTY_MEDIA_LIMITS.imageMaxBytes);
       if (fitting.length < resized.length) problems.push("Some photos are larger than 5 MB and were skipped.");
       const picked = await Promise.all(
         fitting.map(async (file) => ({ file, previewUrl: await readAsDataUrl(file) })),
@@ -124,7 +124,7 @@ export function PropertyImagePicker({ images, onChange, error, disabled }: Prope
             {isProcessing ? "Preparing photos…" : images.length ? "Add more photos" : "Add photos of the property"}
           </span>
           <span className="text-xs text-ink-500">
-            JPEG, PNG or WebP · up to {PROPERTY_IMAGE_LIMITS.maxCount} photos · {remaining} remaining
+            JPEG, PNG or WebP · up to {PROPERTY_MEDIA_LIMITS.maxImages} photos · 5 MB each · {remaining} remaining
           </span>
           <input
             ref={inputRef}
