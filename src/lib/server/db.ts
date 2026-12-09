@@ -157,6 +157,14 @@ async function createSchema() {
   `;
   await sql`CREATE INDEX IF NOT EXISTS inspections_requester_idx ON inspections (requester_id, created_at DESC)`;
   await sql`CREATE INDEX IF NOT EXISTS inspections_owner_idx ON inspections (owner_id, created_at DESC)`;
+  await sql`
+    ALTER TABLE inspections ADD COLUMN IF NOT EXISTS rental_term VARCHAR(20) NOT NULL DEFAULT 'yearly'
+  `;
+  await sql`ALTER TABLE inspections DROP CONSTRAINT IF EXISTS inspections_rental_term_check`;
+  await sql`
+    ALTER TABLE inspections ADD CONSTRAINT inspections_rental_term_check
+    CHECK (rental_term IN ('yearly', 'shortlet'))
+  `;
 
   // Withdrawals from the wallet. The amount is deducted when requested
   // (held), then admin either marks it paid or rejects it (refunded).
@@ -250,14 +258,36 @@ async function createSchema() {
   `;
   await sql`CREATE INDEX IF NOT EXISTS properties_owner_id_idx ON properties (owner_id)`;
 
-  // Apartment types are flat / self_contained / room / studio / shared. The
-  // original constraint allowed one_bedroom / two_bedroom, so migrate any
-  // such rows to "flat" (bedrooms keeps the count) and replace the check.
-  await sql`ALTER TABLE properties DROP CONSTRAINT IF EXISTS properties_type_check`;
+  // The original constraint allowed one_bedroom / two_bedroom, so migrate any
+  // such rows to "flat" (bedrooms keeps the count), then replace the check
+  // with the full list of apartment types in `PROPERTY_TYPES`.
   await sql`UPDATE properties SET type = 'flat' WHERE type IN ('one_bedroom', 'two_bedroom')`;
+  await sql`ALTER TABLE properties ALTER COLUMN type TYPE VARCHAR(30)`;
+  await sql`ALTER TABLE properties DROP CONSTRAINT IF EXISTS properties_type_check`;
   await sql`
     ALTER TABLE properties ADD CONSTRAINT properties_type_check
-    CHECK (type IN ('flat', 'self_contained', 'room', 'studio', 'shared'))
+    CHECK (type IN (
+      'room', 'shared', 'self_contained', 'studio', 'mini_flat', 'flat',
+      'serviced_apartment', 'boys_quarters', 'bungalow', 'terraced',
+      'semi_detached', 'duplex', 'maisonette', 'penthouse', 'hostel'
+    ))
+  `;
+
+  // Agents list through landlord accounts but are shown as "agent".
+  await sql`ALTER TABLE properties DROP CONSTRAINT IF EXISTS properties_source_check`;
+  await sql`
+    ALTER TABLE properties ADD CONSTRAINT properties_source_check
+    CHECK (source IN ('landlord', 'agent', 'lawyer', 'tenant', 'wale'))
+  `;
+
+  // Long-term rent is priced per year; shortlets per night.
+  await sql`
+    ALTER TABLE properties ADD COLUMN IF NOT EXISTS rental_term VARCHAR(20) NOT NULL DEFAULT 'yearly'
+  `;
+  await sql`ALTER TABLE properties DROP CONSTRAINT IF EXISTS properties_rental_term_check`;
+  await sql`
+    ALTER TABLE properties ADD CONSTRAINT properties_rental_term_check
+    CHECK (rental_term IN ('yearly', 'shortlet'))
   `;
 
   await sql`

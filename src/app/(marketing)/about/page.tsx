@@ -21,7 +21,7 @@ import { universities } from "@/config/site";
 export const metadata: Metadata = {
   title: "About WALE",
   description:
-    "WALE is building a trusted, transparent housing platform for Nigerian students, starting in Ilorin. Learn about our mission, values, and the problem we're solving.",
+    "WALE is building a trusted, transparent housing platform for Nigerian students — long-term homes and reliable shortlets — starting in Ilorin. Learn about our mission, values, and the problem we're solving.",
 };
 
 const promises = [
@@ -33,7 +33,7 @@ const promises = [
   {
     icon: Eye,
     title: "Everything up front",
-    body: "Rent, availability date, amenities and who listed the home are shown before you ever make a call.",
+    body: "Rent or nightly shortlet price, availability, amenities and who listed the home are shown before you ever make a call.",
   },
   {
     icon: UserCheck,
@@ -50,8 +50,8 @@ const audiences = [
   },
   {
     icon: Home,
-    title: "Landlords",
-    body: "Upload photos and details once and reach students who are actively looking in your area.",
+    title: "Landlords & agents",
+    body: "List any type of apartment — from a single room to a duplex — for yearly rent or as a reliable shortlet, and reach people actively looking in your area.",
   },
   {
     icon: Scale,

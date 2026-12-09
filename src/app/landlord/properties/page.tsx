@@ -59,11 +59,11 @@ export default function LandlordPropertiesPage() {
             <SectionHeading
               eyebrow="Properties"
               title="My Properties"
-              lead="View and manage the properties you have submitted to WALE."
+              lead="View and manage the homes and shortlets you have submitted to WALE."
             />
             <Link href="/landlord/upload-property">
               <Button className="flex items-center gap-2">
-                <Plus className="size-4" /> Upload Property
+                <Plus className="size-4" /> Upload property or shortlet
               </Button>
             </Link>
           </div>
@@ -104,6 +104,7 @@ export default function LandlordPropertiesPage() {
                   key={property.id}
                   title={property.title}
                   price={property.price}
+                  rentalTerm={property.rentalTerm}
                   location={`${property.address}, ${property.city}`}
                   status={property.verified ? "approved" : "pending"}
                   image={property.images[0]}

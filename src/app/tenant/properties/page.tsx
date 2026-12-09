@@ -103,6 +103,7 @@ export default function TenantPropertiesPage() {
                   key={property.id}
                   title={property.title}
                   price={property.price}
+                  rentalTerm={property.rentalTerm}
                   location={property.address}
                   status={property.verified ? "approved" : "pending"}
                   image={property.images[0]}

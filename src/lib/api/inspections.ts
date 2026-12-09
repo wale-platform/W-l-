@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { rentalTermSchema } from "./schemas";
 
 export type InspectionStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED" | "COMPLETED";
 
@@ -8,6 +9,8 @@ const inspectionSchema = z.object({
   propertyTitle: z.string(),
   propertyImage: z.string(),
   price: z.number(),
+  /** Absent on older rows, which were all yearly rent. */
+  rentalTerm: rentalTermSchema.optional(),
   date: z.string(),
   time: z.string(),
   status: z.enum(["PENDING", "APPROVED", "REJECTED", "CANCELLED", "COMPLETED"]),

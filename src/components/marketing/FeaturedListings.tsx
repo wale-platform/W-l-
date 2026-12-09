@@ -5,6 +5,7 @@ import { ArrowRight, SearchX } from "lucide-react";
 import { useProperties } from "@/hooks/useProperties";
 import { PropertyCard, PropertyCardSkeleton } from "@/components/property/PropertyCard";
 import { Button, EmptyState, ErrorState } from "@/components/ui";
+import type { RentalTerm } from "@/lib/api/schemas";
 
 /**
  * Featured listings on the home page.
@@ -13,11 +14,23 @@ import { Button, EmptyState, ErrorState } from "@/components/ui";
  * also gives us the loading and error branches the brief asks for
  * without hand-rolling state.
  */
-export function FeaturedListings({ limit = 6 }: { limit?: number }) {
+export function FeaturedListings({
+  limit = 6,
+  term,
+  verifiedOnly = true,
+}: {
+  limit?: number;
+  /** Only long-term homes or only shortlets; both when omitted. */
+  term?: RentalTerm;
+  verifiedOnly?: boolean;
+}) {
   const { data, isPending, isError, refetch } = useProperties({
-    verifiedOnly: true,
+    verifiedOnly: verifiedOnly || undefined,
     pageSize: limit,
+    ...(term ? { term } : {}),
   });
+  const shortlets = term === "shortlet";
+  const browseHref = term ? `/properties?term=${term}` : "/properties";
 
   if (isError) {
     return (
@@ -51,8 +64,12 @@ export function FeaturedListings({ limit = 6 }: { limit?: number }) {
     return (
       <EmptyState
         icon={<SearchX className="size-5" />}
-        title="No verified listings yet"
-        description="We're onboarding landlords right now. Check back shortly."
+        title={shortlets ? "No shortlets listed yet" : "No verified listings yet"}
+        description={
+          shortlets
+            ? "We're onboarding shortlet hosts right now. Check back shortly."
+            : "We're onboarding landlords right now. Check back shortly."
+        }
       />
     );
   }
@@ -66,9 +83,9 @@ export function FeaturedListings({ limit = 6 }: { limit?: number }) {
       </div>
 
       <div className="flex justify-center">
-        <Link href="/properties">
+        <Link href={browseHref}>
           <Button tone="outline" size="lg">
-            Browse all {data.total} homes
+            Browse all {data.total} {shortlets ? (data.total === 1 ? "shortlet" : "shortlets") : "homes"}
             <ArrowRight aria-hidden="true" className="size-4" />
           </Button>
         </Link>

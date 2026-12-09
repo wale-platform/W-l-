@@ -6,6 +6,7 @@ import { Container, Section, SectionHeading } from "@/components/layout/Containe
 import { Button, Card, CardBody, CardHeader, CardTitle, Badge } from "@/components/ui";
 import { propertyApi } from "@/lib/api/property";
 import { Plus, Home, Clock, CheckCircle, ShieldAlert } from "lucide-react";
+import { formatRent } from "@/lib/utils/format";
 
 export default function LawyerDashboardPage() {
   // Fetch properties uploaded by the lawyer
@@ -45,11 +46,11 @@ export default function LawyerDashboardPage() {
             <SectionHeading
               eyebrow="Lawyer Dashboard"
               title="Manage legal verification"
-              lead="Upload and manage properties on behalf of landlords and track their verification status."
+              lead="Upload and manage long-term homes and shortlets on behalf of landlords, and track verification."
             />
             <Link href="/lawyer/properties/upload">
               <Button className="flex items-center gap-2">
-                <Plus className="size-4" /> Upload Property
+                <Plus className="size-4" /> Upload listing
               </Button>
             </Link>
           </div>
@@ -106,9 +107,9 @@ export default function LawyerDashboardPage() {
                 <CardBody>
                   {totalProperties === 0 ? (
                     <div className="flex flex-col items-center gap-4 py-8 text-center">
-                      <p className="text-ink-600">No properties submitted yet.</p>
+                      <p className="text-ink-600">No properties or shortlets submitted yet.</p>
                       <Link href="/lawyer/properties/upload">
-                        <Button tone="outline" size="sm">Upload Property</Button>
+                        <Button tone="outline" size="sm">Upload listing</Button>
                       </Link>
                     </div>
                   ) : (
@@ -118,7 +119,7 @@ export default function LawyerDashboardPage() {
                           <div>
                             <p className="font-semibold text-ink-950">{property.title}</p>
                             <p className="text-sm text-ink-500">{property.address}</p>
-                            <p className="text-sm font-semibold text-brand-700 mt-1">₦{property.price.toLocaleString()} / year</p>
+                            <p className="text-sm font-semibold text-brand-700 mt-1">{formatRent(property.price, property.rentalTerm)}</p>
                           </div>
                           <div>
                             {property.verified ? (

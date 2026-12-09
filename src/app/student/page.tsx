@@ -203,7 +203,7 @@ export default function StudentDashboardPage() {
                     <span className="inline-flex items-center gap-1">
                       <Clock className="size-3 text-brand-600" /> {formatDate(req.date)} · {req.time}
                     </span>
-                    <span>{formatRent(req.price)}</span>
+                    <span>{formatRent(req.price, req.rentalTerm)}</span>
                   </p>
                 </div>
                 <div className="flex items-center gap-2">

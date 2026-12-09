@@ -21,7 +21,7 @@ import type { AuthRole } from "@/lib/api/schemas";
 
 const ROLE_OPTIONS: { value: AuthRole; label: string }[] = [
   { value: "student", label: "Student" },
-  { value: "landlord", label: "Landlord" },
+  { value: "landlord", label: "Landlord / Agent" },
   { value: "lawyer", label: "Property lawyer" },
   { value: "tenant", label: "Outgoing tenant" },
   { value: "admin", label: "Admin" },

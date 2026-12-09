@@ -12,6 +12,7 @@ import {
   Key,
   LayoutDashboard,
   MapPin,
+  Moon,
   PlusCircle,
   Settings,
   ShieldCheck,
@@ -41,13 +42,13 @@ const roleItems: Record<AuthRole, NavItem[]> = {
   ],
   landlord: [
     { href: "/landlord", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/landlord/upload-property", label: "Upload Property", icon: PlusCircle },
+    { href: "/landlord/upload-property", label: "Upload Property / Shortlet", icon: PlusCircle },
     { href: "/landlord/properties", label: "My Properties", icon: Home },
     { href: "/landlord/inspections", label: "Inspection Requests", icon: Calendar },
   ],
   lawyer: [
     { href: "/lawyer", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/lawyer/properties/upload", label: "Upload Property", icon: PlusCircle },
+    { href: "/lawyer/properties/upload", label: "Upload Property / Shortlet", icon: PlusCircle },
     { href: "/lawyer/properties", label: "Manage Listings", icon: FolderLock },
   ],
   tenant: [
@@ -72,6 +73,7 @@ const roleItems: Record<AuthRole, NavItem[]> = {
 export function navigationFor(role: AuthRole): NavSection[] {
   const explore: NavItem[] = [
     { href: "/properties", label: "Browse Homes", icon: Compass },
+    { href: "/shortlets", label: "Shortlets", icon: Moon },
     { href: "/map", label: "Map Search", icon: MapPin },
   ];
   if (role === "student") explore.push({ href: "/match", label: "AI Match", icon: Sparkles });

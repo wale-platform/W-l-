@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
 import { Button, Select } from "@/components/ui";
 import { universities } from "@/config/site";
+import { RENTAL_TERMS, type RentalTerm } from "@/lib/api/schemas";
 
 /**
  * Hero search entry point. Deliberately shallow — it collects a query
@@ -15,6 +16,7 @@ export function HeroSearch() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [university, setUniversity] = useState("");
+  const [term, setTerm] = useState<RentalTerm | "">("");
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -22,6 +24,7 @@ export function HeroSearch() {
     const params = new URLSearchParams();
     if (query.trim()) params.set("query", query.trim());
     if (university) params.set("university", university);
+    if (term) params.set("term", term);
 
     router.push(`/properties${params.toString() ? `?${params}` : ""}`);
   }
@@ -50,7 +53,26 @@ export function HeroSearch() {
         />
       </div>
 
-      <div className="sm:w-52">
+      <div className="sm:w-40">
+        <label htmlFor="hero-term" className="sr-only">
+          Stay type
+        </label>
+        <Select
+          id="hero-term"
+          value={term}
+          onChange={(event) => setTerm(event.target.value as RentalTerm | "")}
+          className="h-12 border-0 sm:border-l sm:border-ink-100 sm:rounded-none"
+        >
+          <option value="">Any stay</option>
+          {RENTAL_TERMS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.value === "shortlet" ? "Shortlets" : "Long-term"}
+            </option>
+          ))}
+        </Select>
+      </div>
+
+      <div className="sm:w-44">
         <label htmlFor="hero-university" className="sr-only">
           Filter by university
         </label>

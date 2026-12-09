@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -26,7 +26,7 @@ import {
 } from "@/components/ui";
 import { PropertyImagePicker, type PickedImage } from "@/components/property/PropertyImagePicker";
 import { propertyApi } from "@/lib/api/property";
-import { PROPERTY_TYPES, propertyInputSchema } from "@/lib/api/schemas";
+import { PROPERTY_TYPES, RENTAL_TERMS, propertyInputSchema } from "@/lib/api/schemas";
 import { todayDateInputValue } from "@/lib/utils/format";
 import { useSession } from "@/lib/auth/client-session";
 import { universities } from "@/config/site";
@@ -52,11 +52,14 @@ export default function UploadPropertyPage() {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm<UploadFormValues, unknown, UploadFormOutput>({
     resolver: zodResolver(uploadFormSchema),
     mode: "onBlur",
     defaultValues: {
+      rentalTerm: "yearly",
+      listedAs: "landlord",
       availableDate: todayDateInputValue(),
       bedrooms: 1,
       bathrooms: 1,
@@ -64,6 +67,10 @@ export default function UploadPropertyPage() {
       contactPhone: user?.phone ?? "",
     },
   });
+
+  const rentalTerm = useWatch({ control, name: "rentalTerm" }) ?? "yearly";
+  const term = RENTAL_TERMS.find((option) => option.value === rentalTerm) ?? RENTAL_TERMS[0];
+  const shortlet = rentalTerm === "shortlet";
 
   const mutation = useMutation({
     mutationFn: ({ amenities, ...values }: UploadFormOutput) =>
@@ -110,7 +117,7 @@ export default function UploadPropertyPage() {
           <SectionHeading
             eyebrow="Properties"
             title="Upload a property"
-            lead="Add the details of your property so students can find it on WALE."
+            lead="List any type of apartment — from a single room to a duplex — for long-term rent or as a shortlet. Whether you own it or manage it as an agent, add the details so renters and guests can find it on WALE."
           />
 
           <Card>
@@ -132,16 +139,69 @@ export default function UploadPropertyPage() {
                   </Alert>
                 )}
 
+                <fieldset className="flex flex-col gap-2">
+                  <legend className="mb-1.5 text-sm font-medium text-ink-800">
+                    How is it let?<span className="ml-0.5 text-danger" aria-hidden="true">*</span>
+                  </legend>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {RENTAL_TERMS.map((option) => (
+                      <label
+                        key={option.value}
+                        className="flex cursor-pointer items-start gap-3 rounded-card border border-ink-200 p-4 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50"
+                      >
+                        <input
+                          type="radio"
+                          value={option.value}
+                          {...register("rentalTerm")}
+                          className="mt-0.5 accent-brand-600"
+                        />
+                        <span>
+                          <span className="block font-semibold text-ink-900">{option.label}</span>
+                          <span className="block text-ink-500">
+                            {option.value === "shortlet"
+                              ? "Furnished stay booked by the night"
+                              : "Rented by the year"}
+                          </span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
+                {user?.role === "landlord" && (
+                  <FormField
+                    label="You are listing as"
+                    required
+                    hint="Agents: renters will see this listing as coming via an agent."
+                    error={errors.listedAs?.message}
+                  >
+                    {(field) => (
+                      <Select {...field} {...register("listedAs")}>
+                        <option value="landlord">The property owner (landlord)</option>
+                        <option value="agent">An agent or property manager</option>
+                      </Select>
+                    )}
+                  </FormField>
+                )}
+
                 <FormField label="Property title" required error={errors.title?.message}>
                   {(field) => (
-                    <Input {...field} {...register("title")} placeholder="e.g. Spacious 2 Bedroom Flat" />
+                    <Input
+                      {...field}
+                      {...register("title")}
+                      placeholder={shortlet ? "e.g. Cosy 1 Bedroom Shortlet in GRA" : "e.g. Spacious 2 Bedroom Flat"}
+                    />
                   )}
                 </FormField>
 
                 <FormField
                   label="Description"
                   required
-                  hint="Describe the rooms, water and power supply, and distance to campus."
+                  hint={
+                    shortlet
+                      ? "Describe the rooms, furnishing, power backup, Wi-Fi, check-in/out times and any caution fee."
+                      : "Describe the rooms, water and power supply, and distance to campus."
+                  }
                   error={errors.description?.message}
                 >
                   {(field) => (
@@ -165,7 +225,7 @@ export default function UploadPropertyPage() {
                 </div>
 
                 <div className="grid gap-6 md:grid-cols-2">
-                  <FormField label="Yearly rent (₦)" required error={errors.price?.message}>
+                  <FormField label={term.priceLabel} required error={errors.price?.message}>
                     {(field) => (
                       <Input
                         {...field}
@@ -173,7 +233,7 @@ export default function UploadPropertyPage() {
                         type="number"
                         inputMode="numeric"
                         min={1}
-                        placeholder="e.g. 500000"
+                        placeholder={shortlet ? "e.g. 35000" : "e.g. 500000"}
                       />
                     )}
                   </FormField>
@@ -236,7 +296,11 @@ export default function UploadPropertyPage() {
                     )}
                   </FormField>
 
-                  <FormField label="Available from" required error={errors.availableDate?.message}>
+                  <FormField
+                    label={shortlet ? "Bookable from" : "Available from"}
+                    required
+                    error={errors.availableDate?.message}
+                  >
                     {(field) => <Input {...field} {...register("availableDate")} type="date" />}
                   </FormField>
                 </div>
@@ -247,14 +311,22 @@ export default function UploadPropertyPage() {
                   error={errors.amenities?.message}
                 >
                   {(field) => (
-                    <Input {...field} {...register("amenities")} placeholder="e.g. Water, Parking, Security" />
+                    <Input
+                      {...field}
+                      {...register("amenities")}
+                      placeholder={
+                        shortlet
+                          ? "e.g. Wi-Fi, 24/7 power, Smart TV, Fully equipped kitchen"
+                          : "e.g. Water, Parking, Security"
+                      }
+                    />
                   )}
                 </FormField>
 
                 <FormField
                   label="Contact phone"
                   required={!user?.phone}
-                  hint="Students will use this number to reach you about the property."
+                  hint="Renters and guests will use this number to reach you about the property."
                   error={errors.contactPhone?.message}
                 >
                   {(field) => (
@@ -279,7 +351,7 @@ export default function UploadPropertyPage() {
                   </Button>
 
                   <Button type="submit" isLoading={mutation.isPending} loadingText="Submitting...">
-                    Submit Property
+                    {shortlet ? "Submit shortlet" : "Submit property"}
                   </Button>
                 </div>
               </form>

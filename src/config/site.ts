@@ -9,7 +9,7 @@ export const siteConfig = {
   shortName: "WALE",
   tagline: "Find your home with no hassle.",
   description:
-    "Verified student housing across Nigeria. Search trusted listings near your university, compare real prices, and book inspections without agent runaround.",
+    "Verified student housing and reliable shortlets across Nigeria. Search trusted listings near your university, compare real prices, book short stays, and arrange inspections without agent runaround.",
   // `||`, not `??`: an empty NEXT_PUBLIC_SITE_URL= line must fall back too.
   // Trailing slashes are trimmed so `${url}/path` never doubles up.
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://waleonline.com.ng").replace(/\/+$/, ""),
@@ -29,6 +29,7 @@ export const siteConfig = {
 export const mainNav = [
   { label: "Home", href: "/" },
   { label: "Browse homes", href: "/properties" },
+  { label: "Shortlets", href: "/shortlets" },
   { label: "AI Match", href: "/match" },
   { label: "Map search", href: "/map" },
 ] as const;
@@ -38,9 +39,10 @@ export const footerNav = [
     heading: "Platform",
     links: [
       { label: "Browse homes", href: "/properties" },
+      { label: "Reliable shortlets", href: "/shortlets" },
       { label: "AI Match", href: "/match" },
       { label: "Search the map", href: "/map" },
-      { label: "Create an account", href: "/signup" },
+      { label: "List your property", href: "/signup" },
     ],
   },
   {

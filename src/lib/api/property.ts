@@ -4,7 +4,7 @@ import {
   propertyListResponseSchema,
   searchParamsSchema,
   type Property,
-  type PropertyInput,
+  type PropertyInputValues,
   type PropertyListResponse,
   type SearchParams,
 } from "./schemas";
@@ -93,7 +93,7 @@ export const propertyApi = {
    * Submit a new listing with its photos. The server attaches the owner and
    * listing source from the session; new listings start unverified.
    */
-  async create(input: PropertyInput, images: File[]): Promise<Property> {
+  async create(input: PropertyInputValues, images: File[]): Promise<Property> {
     const body = new FormData();
     body.append("data", JSON.stringify(input));
     for (const image of images) body.append("images", image, image.name);

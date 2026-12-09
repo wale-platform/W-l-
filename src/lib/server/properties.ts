@@ -18,6 +18,7 @@ interface PropertyRow {
   description: string;
   price: number;
   type: Property["type"];
+  rental_term: NonNullable<Property["rentalTerm"]> | null;
   bedrooms: number;
   bathrooms: number;
   address: string;
@@ -55,6 +56,7 @@ export function toProperty(row: PropertyRow): Property & { ownerId: string } {
     description: row.description,
     price: row.price,
     type: row.type,
+    rentalTerm: row.rental_term ?? "yearly",
     bedrooms: row.bedrooms,
     bathrooms: row.bathrooms,
     address: row.address,

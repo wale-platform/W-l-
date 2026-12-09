@@ -6,6 +6,7 @@ import { Container, Section, SectionHeading } from "@/components/layout/Containe
 import { Button, Card, CardBody, CardHeader, CardTitle, Badge } from "@/components/ui";
 import { propertyApi } from "@/lib/api/property";
 import { Plus, Home, Clock, Calendar } from "lucide-react";
+import { formatRent } from "@/lib/utils/format";
 
 export default function TenantDashboardPage() {
   // Fetch tenant properties
@@ -120,7 +121,7 @@ export default function TenantDashboardPage() {
                           <div>
                             <p className="font-semibold text-ink-950">{property.title}</p>
                             <p className="text-sm text-ink-500">{property.address}</p>
-                            <p className="text-sm font-semibold text-brand-700 mt-1">₦{property.price.toLocaleString()} / year</p>
+                            <p className="text-sm font-semibold text-brand-700 mt-1">{formatRent(property.price, property.rentalTerm)}</p>
                           </div>
                           <div>
                             {property.verified ? (

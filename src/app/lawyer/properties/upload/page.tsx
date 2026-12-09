@@ -17,6 +17,7 @@ import {
 } from "@/components/ui";
 import { PropertyImagePicker, type PickedImage } from "@/components/property/PropertyImagePicker";
 import { propertyApi } from "@/lib/api/property";
+import { PROPERTY_TYPES, RENTAL_TERMS, type PropertyType, type RentalTerm } from "@/lib/api/schemas";
 
 export default function LawyerUploadPropertyPage() {
   const router = useRouter();
@@ -26,6 +27,9 @@ export default function LawyerUploadPropertyPage() {
   const [landlordName, setLandlordName] = useState("");
   const [price, setPrice] = useState("");
   const [location, setLocation] = useState("");
+  const [apartmentType, setApartmentType] = useState<PropertyType>("flat");
+  const [rentalTerm, setRentalTerm] = useState<RentalTerm>("yearly");
+  const term = RENTAL_TERMS.find((option) => option.value === rentalTerm) ?? RENTAL_TERMS[0];
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -47,7 +51,8 @@ export default function LawyerUploadPropertyPage() {
         title: propertyName,
         description: `Verified listing submitted on behalf of the property owner ${landlordName} by their legal representative.`,
         price: Number(price),
-        type: "flat",
+        rentalTerm,
+        type: apartmentType,
         bedrooms: 2,
         bathrooms: 2,
         address: location,
@@ -78,8 +83,8 @@ export default function LawyerUploadPropertyPage() {
         <Container size="narrow" className="flex flex-col gap-8">
           <SectionHeading
             eyebrow="Lawyer"
-            title="Upload Property"
-            lead="Submit a property on behalf of a landlord."
+            title="Upload a listing"
+            lead="Submit a long-term home or a shortlet on behalf of a landlord."
           />
 
           <Card>
@@ -130,12 +135,50 @@ export default function LawyerUploadPropertyPage() {
                   />
                 </div>
 
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="rental-term" className="text-sm font-medium text-ink-800">
+                      How is it let?
+                    </label>
+                    <select
+                      id="rental-term"
+                      value={rentalTerm}
+                      onChange={(event) => setRentalTerm(event.target.value as RentalTerm)}
+                      className="h-11 rounded-field border border-ink-200 bg-white px-4 text-sm"
+                    >
+                      {RENTAL_TERMS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="apartment-type" className="text-sm font-medium text-ink-800">
+                      Apartment type
+                    </label>
+                    <select
+                      id="apartment-type"
+                      value={apartmentType}
+                      onChange={(event) => setApartmentType(event.target.value as PropertyType)}
+                      className="h-11 rounded-field border border-ink-200 bg-white px-4 text-sm"
+                    >
+                      {PROPERTY_TYPES.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
                 <div className="flex flex-col gap-2">
                   <label
                     htmlFor="price"
                     className="text-sm font-medium text-ink-800"
                   >
-                    Price
+                    {term.priceLabel}
                   </label>
 
                   <input
@@ -173,7 +216,7 @@ export default function LawyerUploadPropertyPage() {
                 </div>
 
                 <Button type="submit" isLoading={isLoading} loadingText="Submitting...">
-                  Submit Property
+                  Submit listing
                 </Button>
               </form>
             </CardBody>

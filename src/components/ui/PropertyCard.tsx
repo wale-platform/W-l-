@@ -10,6 +10,8 @@ import { Badge, Button, Card } from "@/components/ui";
 interface PropertyCardProps {
   title: string;
   price: number;
+  /** Shortlets are priced per night; everything else per year. */
+  rentalTerm?: "yearly" | "shortlet";
   location: string;
   status: "pending" | "approved" | "rejected";
   onDelete: () => void;
@@ -32,6 +34,7 @@ const statusCopy = {
 export function PropertyCard({
   title,
   price,
+  rentalTerm = "yearly",
   location,
   status,
   onDelete,
@@ -53,6 +56,7 @@ export function PropertyCard({
         )}
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           <Badge tone={copy.tone}>{copy.label}</Badge>
+          {rentalTerm === "shortlet" && <Badge tone="brand">Shortlet</Badge>}
           {boostActive && (
             <Badge tone="brand">
               <Rocket aria-hidden="true" className="size-3" /> Boosted
@@ -67,7 +71,9 @@ export function PropertyCard({
           <p className="mt-1 line-clamp-1 text-sm text-ink-500">{location}</p>
         </div>
         <p className="text-lg font-extrabold text-ink-900">
-          ₦{price.toLocaleString("en-NG")} <span className="text-sm font-normal text-ink-500">/ year</span>
+          ₦{price.toLocaleString("en-NG")} <span className="text-sm font-normal text-ink-500">
+            / {rentalTerm === "shortlet" ? "night" : "year"}
+          </span>
         </p>
         <p className="text-xs text-ink-500">
           {boostActive

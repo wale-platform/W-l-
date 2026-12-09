@@ -59,11 +59,11 @@ export default function LawyerPropertiesPage() {
             <SectionHeading
               eyebrow="Lawyer"
               title="Manage Listings"
-              lead="Review and manage properties you have submitted on behalf of landlords."
+              lead="Review and manage homes and shortlets you have submitted on behalf of landlords."
             />
             <Link href="/lawyer/properties/upload">
               <Button className="flex items-center gap-2">
-                <Plus className="size-4" /> Upload Property
+                <Plus className="size-4" /> Upload listing
               </Button>
             </Link>
           </div>
@@ -103,6 +103,7 @@ export default function LawyerPropertiesPage() {
                   key={property.id}
                   title={property.title}
                   price={property.price}
+                  rentalTerm={property.rentalTerm}
                   location={property.address}
                   status={property.verified ? "approved" : "pending"}
                   image={property.images[0]}

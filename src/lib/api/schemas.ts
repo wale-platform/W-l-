@@ -28,15 +28,42 @@ export type User = z.infer<typeof userSchema>;
 
 /** Apartment types, in the order they are offered in forms and filters. */
 export const PROPERTY_TYPES = [
-  { value: "flat", label: "Flat" },
+  { value: "room", label: "Single room" },
+  { value: "shared", label: "Shared apartment" },
   { value: "self_contained", label: "Self-contained" },
-  { value: "room", label: "Room" },
-  { value: "studio", label: "Studio" },
-  { value: "shared", label: "Shared" },
+  { value: "studio", label: "Studio apartment" },
+  { value: "mini_flat", label: "Mini flat (room & parlour)" },
+  { value: "flat", label: "Flat / apartment" },
+  { value: "serviced_apartment", label: "Serviced apartment" },
+  { value: "boys_quarters", label: "Boys' quarters (BQ)" },
+  { value: "bungalow", label: "Bungalow" },
+  { value: "terraced", label: "Terraced house" },
+  { value: "semi_detached", label: "Semi-detached house" },
+  { value: "duplex", label: "Duplex" },
+  { value: "maisonette", label: "Maisonette" },
+  { value: "penthouse", label: "Penthouse" },
+  { value: "hostel", label: "Hostel" },
 ] as const;
 
-export const propertyTypeSchema = z.enum(["flat", "self_contained", "room", "studio", "shared"]);
+const propertyTypeValues = PROPERTY_TYPES.map((option) => option.value) as [
+  (typeof PROPERTY_TYPES)[number]["value"],
+  ...(typeof PROPERTY_TYPES)[number]["value"][],
+];
+
+export const propertyTypeSchema = z.enum(propertyTypeValues);
 export type PropertyType = z.infer<typeof propertyTypeSchema>;
+
+/**
+ * How a listing is let. Long-term rent is quoted per year; shortlets are
+ * furnished stays booked by the night.
+ */
+export const RENTAL_TERMS = [
+  { value: "yearly", label: "Long-term rent", unit: "year", priceLabel: "Yearly rent (₦)" },
+  { value: "shortlet", label: "Shortlet", unit: "night", priceLabel: "Price per night (₦)" },
+] as const;
+
+export const rentalTermSchema = z.enum(["yearly", "shortlet"]);
+export type RentalTerm = z.infer<typeof rentalTermSchema>;
 
 export const propertySchema = z.object({
   id: z.string(),
@@ -44,6 +71,8 @@ export const propertySchema = z.object({
   description: z.string(),
   price: z.number(),
   type: propertyTypeSchema,
+  /** Absent on older data, which is all long-term (yearly) rent. */
+  rentalTerm: rentalTermSchema.optional(),
   bedrooms: z.number().int().min(0),
   bathrooms: z.number().int().min(1),
   address: z.string(),
@@ -96,6 +125,7 @@ export const searchParamsSchema = z.object({
   minPrice: z.number().optional(),
   maxPrice: z.number().optional(),
   type: propertyTypeSchema.optional(),
+  term: rentalTermSchema.optional(),
   verifiedOnly: z.boolean().optional(),
   source: z.string().optional(),
   availability: z.string().optional(),
@@ -268,14 +298,21 @@ export const propertyInputSchema = z.object({
     .trim()
     .min(20, "Description must be at least 20 characters")
     .max(4000, "Description must be 4,000 characters or fewer"),
+  rentalTerm: rentalTermSchema.default("yearly"),
   price: z.coerce
-    .number({ invalid_type_error: "Enter the yearly rent" })
-    .int("Rent must be a whole number")
-    .positive("Rent must be more than zero")
-    .max(100_000_000, "Rent looks too high"),
-  type: z.enum(["flat", "self_contained", "room", "studio", "shared"], {
+    .number({ invalid_type_error: "Enter the price" })
+    .int("Price must be a whole number")
+    .positive("Price must be more than zero")
+    .max(1_000_000_000, "Price looks too high"),
+  type: z.enum(propertyTypeValues, {
     errorMap: () => ({ message: "Select an apartment type" }),
   }),
+  /**
+   * Landlord accounts are also used by agents; this records which one is
+   * listing so students see who they are dealing with. Ignored for lawyer
+   * and tenant accounts, whose role already fixes the source.
+   */
+  listedAs: z.enum(["landlord", "agent"]).default("landlord"),
   bedrooms: z.coerce.number().int().min(0).max(20),
   bathrooms: z.coerce.number().int().min(1, "At least one bathroom").max(20),
   address: z.string().trim().min(5, "Enter the full address").max(200),

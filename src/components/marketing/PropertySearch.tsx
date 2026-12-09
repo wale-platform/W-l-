@@ -17,25 +17,46 @@ import {
 import { useProperties } from "@/hooks/useProperties";
 import { universities } from "@/config/site";
 import { formatNaira } from "@/lib/utils/format";
-import { PROPERTY_TYPES, type SearchParams as SearchParamsType } from "@/lib/api/schemas";
+import {
+  PROPERTY_TYPES,
+  RENTAL_TERMS,
+  type RentalTerm,
+  type SearchParams as SearchParamsType,
+} from "@/lib/api/schemas";
 
 const propertyTypes = [
   ...PROPERTY_TYPES,
 ] as const;
 
-const priceRanges = [
+const yearlyPriceRanges = [
   { value: "", label: "Any price" },
   { value: "0-200000", label: `Up to ${formatNaira(200000)}` },
   { value: "200000-400000", label: `${formatNaira(200000)} - ${formatNaira(400000)}` },
   { value: "400000-600000", label: `${formatNaira(400000)} - ${formatNaira(600000)}` },
-  { value: "600000-800000", label: `${formatNaira(400000)} - ${formatNaira(800000)}` },
+  { value: "600000-800000", label: `${formatNaira(600000)} - ${formatNaira(800000)}` },
   { value: "800000-", label: `${formatNaira(800000)}+` },
+];
+
+/** Shortlets are priced per night, so they need their own bands. */
+const nightlyPriceRanges = [
+  { value: "", label: "Any price" },
+  { value: "0-20000", label: `Up to ${formatNaira(20000)}` },
+  { value: "20000-40000", label: `${formatNaira(20000)} - ${formatNaira(40000)}` },
+  { value: "40000-70000", label: `${formatNaira(40000)} - ${formatNaira(70000)}` },
+  { value: "70000-", label: `${formatNaira(70000)}+` },
+];
+
+const stayOptions: { value: RentalTerm | ""; label: string }[] = [
+  { value: "", label: "All homes" },
+  ...RENTAL_TERMS.map((option) => ({ value: option.value, label: option.value === "shortlet" ? "Shortlets" : option.label })),
 ];
 
 const sourceTypes = [
   { value: "wale", label: "WALE Direct" },
-  { value: "landlord", label: "Direct Landlord" },
-  { value: "agent", label: "Verified Lawyer / Agent" },
+  { value: "landlord", label: "Direct from landlord" },
+  { value: "agent", label: "Via agent" },
+  { value: "lawyer", label: "Listed by lawyer" },
+  { value: "tenant", label: "Outgoing tenant" },
 ];
 
 const availabilityTypes = [
@@ -56,6 +77,7 @@ export function PropertySearch({
   const [type, setType] = useState<SearchParamsType["type"] | "">(
     initialParams.type ?? "",
   );
+  const [term, setTerm] = useState<RentalTerm | "">(initialParams.term ?? "");
   const [priceRange, setPriceRange] = useState(() => {
     if (initialParams.minPrice !== undefined && initialParams.maxPrice !== undefined) {
       return `${initialParams.minPrice}-${initialParams.maxPrice}`;
@@ -84,6 +106,7 @@ export function PropertySearch({
   if (query.trim()) queryParams.query = query.trim();
   if (university) queryParams.university = university;
   if (type) queryParams.type = type;
+  if (term) queryParams.term = term;
   if (verifiedOnly) queryParams.verifiedOnly = true;
   if (source) queryParams.source = source;
   if (availability) queryParams.availability = availability;
@@ -103,6 +126,7 @@ export function PropertySearch({
     if (query.trim()) params.set("query", query.trim());
     if (university) params.set("university", university);
     if (type) params.set("type", type);
+    if (term) params.set("term", term);
     if (verifiedOnly) params.set("verifiedOnly", "true");
     if (source) params.set("source", source);
     if (availability) params.set("availability", availability);
@@ -116,7 +140,17 @@ export function PropertySearch({
 
     const newUrl = `/properties${params.toString() ? `?${params}` : ""}`;
     router.replace(newUrl, { scroll: false });
-  }, [query, university, type, verifiedOnly, priceRange, source, availability, sortBy, page, router]);
+  }, [query, university, type, term, verifiedOnly, priceRange, source, availability, sortBy, page, router]);
+
+  // Nightly and yearly prices aren't comparable, so a price band set for
+  // one stay type is cleared when switching to another.
+  function selectTerm(next: RentalTerm | "") {
+    if (next !== term) setPriceRange("");
+    setTerm(next);
+    setPage(1);
+  }
+
+  const priceRanges = term === "shortlet" ? nightlyPriceRanges : yearlyPriceRanges;
 
   function handleSearch(event: FormEvent) {
     event.preventDefault();
@@ -127,6 +161,7 @@ export function PropertySearch({
     setQuery("");
     setUniversity("");
     setType("");
+    setTerm("");
     setPriceRange("");
     setVerifiedOnly(false);
     setSource("");
@@ -139,6 +174,7 @@ export function PropertySearch({
     (query.trim() ? 1 : 0) +
     (university ? 1 : 0) +
     (type ? 1 : 0) +
+    (term ? 1 : 0) +
     (priceRange ? 1 : 0) +
     (verifiedOnly ? 1 : 0) +
     (source ? 1 : 0) +
@@ -197,6 +233,27 @@ export function PropertySearch({
                 <span className="sr-only sm:not-sr-only">Search</span>
               </Button>
             </div>
+
+            <div role="group" aria-label="Stay type" className="flex flex-wrap gap-2">
+              {stayOptions.map((option) => {
+                const selected = term === option.value;
+                return (
+                  <button
+                    key={option.value || "all"}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => selectTerm(option.value)}
+                    className={
+                      selected
+                        ? "rounded-full border border-brand-600 bg-brand-600 px-3.5 py-1 text-xs font-semibold text-white"
+                        : "rounded-full border border-ink-200 bg-white px-3.5 py-1 text-xs font-semibold text-ink-700 hover:border-brand-300 hover:text-brand-800"
+                    }
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
           </form>
         </Container>
       </Section>
@@ -251,7 +308,7 @@ export function PropertySearch({
 
               <div>
                 <label htmlFor="filter-price" className="mb-1.5 block text-sm font-semibold text-ink-950">
-                  Annual rent budget
+                  {term === "shortlet" ? "Nightly budget" : term === "yearly" ? "Annual rent budget" : "Budget"}
                 </label>
                 <Select
                   id="filter-price"
@@ -379,7 +436,7 @@ export function PropertySearch({
           {data && data.properties.length === 0 && (
             <EmptyState
               icon={<Search className="size-6" />}
-              title="No properties found"
+              title={term === "shortlet" ? "No shortlets found" : "No properties found"}
               description={
                 activeFilters > 0
                   ? "Try adjusting your filters or search term to see more results."
@@ -399,7 +456,13 @@ export function PropertySearch({
               <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-ink-100 pb-4">
                 <p className="text-sm text-ink-600">
                   Showing {data.properties.length} of {data.total}{" "}
-                  {data.total === 1 ? "property" : "properties"}
+                  {term === "shortlet"
+                    ? data.total === 1
+                      ? "shortlet"
+                      : "shortlets"
+                    : data.total === 1
+                      ? "property"
+                      : "properties"}
                 </p>
 
                 <div className="flex items-center gap-2">

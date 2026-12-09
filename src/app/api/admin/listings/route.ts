@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const rows = await getSql()`
-      SELECT p.id, p.title, p.price, p.type, p.address, p.city, p.state, p.university, p.source,
+      SELECT p.id, p.title, p.price, p.rental_term, p.type, p.address, p.city, p.state, p.university, p.source,
              p.verified, p.created_at, p.contact_phone, p.boosted_until,
              u.id AS owner_id, u.full_name AS owner_name, u.email AS owner_email,
              (SELECT i.id FROM property_images i WHERE i.property_id = p.id ORDER BY i.position LIMIT 1) AS cover_id,
@@ -38,6 +38,7 @@ export async function GET(request: NextRequest) {
         id: row.id,
         title: row.title,
         price: row.price,
+        rentalTerm: row.rental_term ?? "yearly",
         type: row.type,
         location: [row.address, row.city, row.state].filter(Boolean).join(", "),
         university: row.university,

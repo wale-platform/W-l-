@@ -8,6 +8,7 @@ export interface InspectionRow {
   property_title: string;
   property_image: string | null;
   property_price: number;
+  rental_term?: "yearly" | "shortlet" | null;
   owner_id: string | null;
   requester_id: string;
   preferred_date: string | Date;
@@ -36,6 +37,7 @@ export function toInspection(row: InspectionRow) {
     propertyTitle: row.property_title,
     propertyImage: row.property_image ?? "",
     price: row.property_price,
+    rentalTerm: row.rental_term === "shortlet" ? "shortlet" : "yearly",
     date: dateOnly(row.preferred_date),
     time: row.time_slot,
     status: row.status.toUpperCase(),

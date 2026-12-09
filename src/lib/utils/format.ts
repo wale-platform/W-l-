@@ -1,5 +1,5 @@
 import { universities } from "@/config/site";
-import { PROPERTY_TYPES, type Property } from "@/lib/api/schemas";
+import { PROPERTY_TYPES, RENTAL_TERMS, type Property, type RentalTerm } from "@/lib/api/schemas";
 
 /** Naira, no decimals — matches how Nigerian rents are quoted. */
 export function formatNaira(amount: number): string {
@@ -10,9 +10,21 @@ export function formatNaira(amount: number): string {
   }).format(amount);
 }
 
-/** Rents here are annual, so label them explicitly to avoid ambiguity. */
-export function formatRent(amount: number): string {
-  return `${formatNaira(amount)}/year`;
+/**
+ * Long-term rent is quoted per year and shortlets per night, so always
+ * label the unit to avoid ambiguity.
+ */
+export function formatRent(amount: number, term: RentalTerm = "yearly"): string {
+  return `${formatNaira(amount)}/${rentUnit(term)}`;
+}
+
+/** "year" or "night". */
+export function rentUnit(term: RentalTerm = "yearly"): string {
+  return RENTAL_TERMS.find((option) => option.value === term)?.unit ?? "year";
+}
+
+export function isShortlet(property: Pick<Property, "rentalTerm">): boolean {
+  return property.rentalTerm === "shortlet";
 }
 
 export function formatDate(iso: string): string {

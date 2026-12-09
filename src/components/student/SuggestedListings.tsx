@@ -79,7 +79,7 @@ export function rankSuggestions(
 
 /** "Suggested for you" — shown first on the student dashboard. */
 export function SuggestedListings({ preferences, now }: { preferences: SuggestionPreferences; now: number }) {
-  const { data, isPending, isError } = useProperties({ pageSize: 50 });
+  const { data, isPending, isError } = useProperties({ pageSize: 50, term: "yearly" });
   const ranked = useMemo(
     () => (data ? rankSuggestions(data.properties, preferences, now) : []),
     [data, now, preferences],

@@ -5,6 +5,7 @@ import { Container, Section, SectionHeading } from "@/components/layout/Containe
 import { Button, Card, CardBody, CardHeader, CardTitle, Badge, toast } from "@/components/ui";
 import { inspectionsApi, type InspectionStatus } from "@/lib/api/inspections";
 import { Calendar, Clock, Check, X, MapPin } from "lucide-react";
+import { formatRent } from "@/lib/utils/format";
 
 export default function InspectionsPage() {
   const queryClient = useQueryClient();
@@ -87,7 +88,7 @@ export default function InspectionsPage() {
                       )}
                       <div>
                         <h3 className="text-base font-semibold text-ink-950">{request.propertyTitle}</h3>
-                        <p className="text-sm font-semibold text-brand-700 mt-0.5">₦{request.price.toLocaleString()} / year</p>
+                        <p className="text-sm font-semibold text-brand-700 mt-0.5">{formatRent(request.price, request.rentalTerm)}</p>
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-ink-500 font-medium">
                           <span className="flex items-center gap-1">
                             <Calendar className="size-3.5 text-ink-400" />

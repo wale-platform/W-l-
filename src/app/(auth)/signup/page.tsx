@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useRef, type KeyboardEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { signUpFormSchema, type SignUpFormData } from "@/lib/api/schemas";
+import { signUpFormSchema, signUpRoleSchema, type SignUpFormData } from "@/lib/api/schemas";
 import { authApi } from "@/lib/api/auth";
 import { dashboardPath, useSetSessionUser } from "@/lib/auth/client-session";
 import { GoogleAuthError } from "@/components/auth/GoogleAuthError";
@@ -26,7 +26,7 @@ type AccountRole = NonNullable<z.input<typeof signUpFormSchema>["role"]>;
 
 const accountRoles: { value: AccountRole; label: string; description: string }[] = [
   { value: "student", label: "Student", description: "Find a place to live" },
-  { value: "landlord", label: "Landlord", description: "List your property" },
+  { value: "landlord", label: "Landlord / Agent", description: "List apartments & shortlets" },
   { value: "lawyer", label: "Property lawyer", description: "Offer legal support" },
   { value: "tenant", label: "Outgoing tenant", description: "Find your next tenant" },
 ];
@@ -34,6 +34,8 @@ const accountRoles: { value: AccountRole; label: string; description: string }[]
 function SignUpForm() {
   const google = useGooglePending();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const roleFromUrl = signUpRoleSchema.safeParse(searchParams.get("role"));
   const roleOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const setSessionUser = useSetSessionUser();
 
@@ -46,7 +48,7 @@ function SignUpForm() {
   } = useForm<z.input<typeof signUpFormSchema>, unknown, SignUpFormData>({
     resolver: zodResolver(signUpFormSchema),
     mode: "onBlur",
-    defaultValues: { role: "student" },
+    defaultValues: { role: roleFromUrl.success ? roleFromUrl.data : "student" },
   });
   const selectedRole = useWatch({ control, name: "role" }) ?? "student";
 

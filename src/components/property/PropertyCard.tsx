@@ -1,11 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin, BedDouble, Bath, CalendarDays } from "lucide-react";
+import { MapPin, BedDouble, Bath, CalendarDays, Moon } from "lucide-react";
 import { Card, Badge, VerifiedBadge, Skeleton } from "@/components/ui";
 import {
   formatRent,
   formatDate,
   formatPropertyType,
+  formatSource,
+  isShortlet,
   universityName,
 } from "@/lib/utils/format";
 import type { Property } from "@/lib/api/schemas";
@@ -34,6 +36,11 @@ export function PropertyCard({ property }: { property: Property }) {
 
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {property.verified && <VerifiedBadge size="sm" />}
+          {isShortlet(property) && (
+            <Badge size="sm" tone="brand" className="bg-brand-600 text-white">
+              <Moon aria-hidden="true" className="size-3" /> Shortlet
+            </Badge>
+          )}
           {uni && (
             <Badge size="sm" tone="outline" className="bg-white/95 backdrop-blur">
               {uni}
@@ -73,20 +80,16 @@ export function PropertyCard({ property }: { property: Property }) {
 
         <p className="flex items-center gap-1.5 text-sm text-ink-500">
           <CalendarDays aria-hidden="true" className="size-3.5 shrink-0" />
-          Available {formatDate(property.availableDate)}
+          {isShortlet(property) ? "Bookable from" : "Available"} {formatDate(property.availableDate)}
         </p>
 
         <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-brand-800 bg-brand-50/70 border border-brand-100/50 px-2.5 py-0.5 rounded-full self-start">
           <span className="size-1.5 rounded-full bg-brand-500" />
-          {property.source === "wale"
-            ? "WALE Direct"
-            : property.source === "landlord"
-            ? "Landlord Verified"
-            : "Verified Lawyer / Agent"}
+          {formatSource(property.source)}
         </div>
 
         <p className="mt-auto pt-2 text-lg font-semibold text-brand-800">
-          {formatRent(property.price)}
+          {formatRent(property.price, property.rentalTerm)}
         </p>
       </div>
     </Card>

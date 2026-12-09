@@ -16,7 +16,7 @@ import {
 } from "@/components/admin/AdminUI";
 import { Badge, Button, ErrorState, toast } from "@/components/ui";
 import { inspectionsApi, type InspectionRequest, type InspectionStatus } from "@/lib/api/inspections";
-import { formatNaira } from "@/lib/utils/format";
+import { formatRent } from "@/lib/utils/format";
 
 type Filter = "ALL" | InspectionStatus;
 
@@ -119,7 +119,7 @@ export default function AdminInspectionsPage() {
                       <span className="inline-flex items-center gap-1">
                         <Clock3 aria-hidden="true" className="size-3.5" /> {request.time}
                       </span>
-                      <span>{formatNaira(request.price)}/yr</span>
+                      <span>{formatRent(request.price, request.rentalTerm)}</span>
                     </p>
                     <p className="mt-0.5 truncate text-xs text-ink-500">
                       Requested by {request.requester?.name ?? "—"}

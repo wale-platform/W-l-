@@ -8,11 +8,15 @@ import {
   Home,
   MapPin,
   MessagesSquare,
+  Moon,
   Scale,
   Search,
   ShieldCheck,
   Sparkles,
   Users,
+  Wifi,
+  Zap,
+  BadgeCheck,
 } from "lucide-react";
 import { ShowcaseCollage } from "@/components/auth/AuthShowcase";
 import { SiteChrome } from "@/components/layout/SiteChrome";
@@ -33,9 +37,27 @@ const homeHighlights = [
     description: "Match homes to your preferences.",
   },
   {
-    icon: MapPin,
-    title: "See the surroundings",
-    description: "Explore homes and routes on the map.",
+    icon: Moon,
+    title: "Book a shortlet",
+    description: "Reliable, furnished stays by the night.",
+  },
+];
+
+const shortletPromises = [
+  {
+    icon: BadgeCheck,
+    title: "Checked before you book",
+    description: "Shortlets carry the WALE badge only after our team confirms the address, host and photos in person.",
+  },
+  {
+    icon: Zap,
+    title: "Power, water and Wi-Fi",
+    description: "Each listing says plainly what's included — backup power, Wi-Fi, kitchen, security — so there are no surprises at check-in.",
+  },
+  {
+    icon: MessagesSquare,
+    title: "A named host, always",
+    description: "You deal directly with the landlord or agent behind the shortlet, with their contact details on the listing.",
   },
 ];
 
@@ -75,15 +97,15 @@ const communityTypes = [
   },
   {
     icon: Users,
-    title: "Tenants",
+    title: "Tenants & guests",
     description:
-      "Search by the neighbourhood, budget, and home features that fit your day-to-day life.",
+      "Rent long-term, or book a reliable shortlet for a visit, exams, convocation or a few nights between leases.",
   },
   {
     icon: Home,
-    title: "Landlords",
+    title: "Landlords & agents",
     description:
-      "Share property details with people actively exploring homes in your area.",
+      "List any type of apartment — rooms, flats, duplexes and more — for yearly rent or as a shortlet.",
   },
   {
     icon: Scale,
@@ -136,14 +158,18 @@ export default function HomePage() {
               </h1>
               <p className="mt-3 max-w-xl text-sm leading-6 text-ink-600 sm:text-base">
                 Finding a place should feel clear, not like guesswork. Explore
-                homes near your campus or neighbourhood, compare the details,
-                and use practical tools to decide what fits your next move.
+                homes near your campus or neighbourhood, book reliable
+                shortlets for short stays, and compare the details before
+                you decide.
               </p>
 
               <div className="mt-5 max-w-2xl">
                 <HeroSearch />
               </div>
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+                <Link href="/shortlets" className="text-brand-800 hover:underline">
+                  Reliable shortlets
+                </Link>
                 <Link href="/match" className="text-brand-800 hover:underline">
                   Try AI Match
                 </Link>
@@ -212,7 +238,60 @@ export default function HomePage() {
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
             </div>
-            <FeaturedListings limit={6} />
+            <FeaturedListings limit={6} term="yearly" />
+          </div>
+        </section>
+
+        <section
+          id="shortlets"
+          aria-labelledby="shortlets-title"
+          className="scroll-mt-20 border-t border-ink-100 bg-gradient-to-br from-brand-950 via-brand-900 to-brand-800 py-10 text-white sm:py-14"
+        >
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <div className="mb-8 grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
+              <div>
+                <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-brand-100">
+                  <Moon aria-hidden="true" className="size-3.5" />
+                  Shortlets
+                </p>
+                <h2
+                  id="shortlets-title"
+                  className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl"
+                >
+                  Reliable shortlets, verified by WALE
+                </h2>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-white/75 sm:text-base">
+                  Visiting for exams, resumption, convocation or a family trip?
+                  Book a furnished shortlet by the night from hosts we know —
+                  with honest nightly prices and no hidden charges.
+                </p>
+              </div>
+              <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+                {shortletPromises.map((promise) => (
+                  <li
+                    key={promise.title}
+                    className="rounded-xl border border-white/10 bg-white/5 p-4"
+                  >
+                    <promise.icon aria-hidden="true" className="size-5 text-brand-200" />
+                    <p className="mt-2 text-sm font-bold">{promise.title}</p>
+                    <p className="mt-1 text-xs leading-5 text-white/70">{promise.description}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-2xl bg-white p-4 text-ink-900 sm:p-6">
+              <FeaturedListings limit={3} term="shortlet" verifiedOnly={false} />
+            </div>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold">
+              <Link href="/shortlets" className="inline-flex items-center gap-1.5 text-white hover:underline">
+                Why book a shortlet with WALE
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+              <Link href="/signup?role=landlord" className="inline-flex items-center gap-1.5 text-brand-100 hover:underline">
+                <Wifi aria-hidden="true" className="size-4" />
+                Own or manage a shortlet? List it on WALE
+              </Link>
+            </div>
           </div>
         </section>
 
@@ -440,14 +519,16 @@ export default function HomePage() {
                     Make your next home search a clearer one.
                   </h2>
                   <p className="mt-3 max-w-md text-sm leading-6 text-white/75">
-                    Create a free account to request inspections, save your
-                    preferences, or list a property for students and tenants.
+                    Create a free account to request inspections, book
+                    shortlets, save your preferences, or list any type of
+                    apartment as a landlord or agent.
                   </p>
                 </div>
                 <ul className="mt-8 grid gap-3 text-sm text-white/90 sm:grid-cols-2 lg:grid-cols-1">
                   {[
                     "Verified listings near your campus",
-                    "Direct contact with landlords and owners",
+                    "Reliable shortlets for short stays",
+                    "Direct contact with landlords and agents",
                   ].map((benefit) => (
                     <li key={benefit} className="flex items-center gap-2">
                       <ShieldCheck

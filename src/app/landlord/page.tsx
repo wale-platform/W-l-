@@ -7,6 +7,7 @@ import { Button, Card, CardBody, CardHeader, CardTitle, Badge } from "@/componen
 import { propertyApi } from "@/lib/api/property";
 import { inspectionsApi } from "@/lib/api/inspections";
 import { Plus, Home, Clock, CheckCircle, Calendar } from "lucide-react";
+import { formatRent } from "@/lib/utils/format";
 
 export default function LandlordDashboard() {
   // Fetch landlord properties
@@ -56,11 +57,11 @@ export default function LandlordDashboard() {
             <SectionHeading
               eyebrow="Landlord dashboard"
               title="Welcome Back"
-              lead="Manage your properties, listings, and inspection requests from one place."
+              lead="Manage your long-term listings, shortlets, and inspection requests from one place."
             />
             <Link href="/landlord/upload-property">
               <Button className="flex items-center gap-2">
-                <Plus className="size-4" /> Upload Property
+                <Plus className="size-4" /> Upload property or shortlet
               </Button>
             </Link>
           </div>
@@ -129,9 +130,9 @@ export default function LandlordDashboard() {
                 <CardBody>
                   {totalProperties === 0 ? (
                     <div className="flex flex-col items-center gap-4 py-8 text-center">
-                      <p className="text-ink-600">You haven't uploaded any properties yet.</p>
+                      <p className="text-ink-600">You haven&apos;t uploaded any properties or shortlets yet.</p>
                       <Link href="/landlord/upload-property">
-                        <Button tone="outline" size="sm">Upload Property</Button>
+                        <Button tone="outline" size="sm">Upload property or shortlet</Button>
                       </Link>
                     </div>
                   ) : (
@@ -141,7 +142,7 @@ export default function LandlordDashboard() {
                           <div>
                             <p className="font-semibold text-ink-950">{property.title}</p>
                             <p className="text-sm text-ink-500">{property.address}, {property.city}</p>
-                            <p className="text-sm font-semibold text-brand-700 mt-1">₦{property.price.toLocaleString()} / year</p>
+                            <p className="text-sm font-semibold text-brand-700 mt-1">{formatRent(property.price, property.rentalTerm)}</p>
                           </div>
                           <div>
                             {property.verified ? (
@@ -165,7 +166,7 @@ export default function LandlordDashboard() {
                 </CardHeader>
                 <CardBody className="flex flex-col gap-3">
                   <Link href="/landlord/upload-property" className="w-full">
-                    <Button block className="justify-start">➕ Upload New Property</Button>
+                    <Button block className="justify-start">➕ Upload Property or Shortlet</Button>
                   </Link>
                   <Link href="/landlord/properties" className="w-full">
                     <Button block tone="outline" className="justify-start">🏠 Manage Listings</Button>

@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   Clock,
   Compass,
+  Moon,
 } from "lucide-react";
 import { useProperty } from "@/hooks/useProperties";
 import { inspectionsApi } from "@/lib/api/inspections";
@@ -33,6 +34,8 @@ import {
   formatRent,
   formatDate,
   formatPropertyType,
+  formatSource,
+  isShortlet,
   universityName,
 } from "@/lib/utils/format";
 
@@ -88,7 +91,11 @@ export function PropertyDetail({ id }: { id: string }) {
       setBookingStep("success");
       // Invalidate inspections list query so dashboard is synced
       queryClient.invalidateQueries({ queryKey: ["inspections"] });
-      toast.success("Inspection requested successfully!");
+      toast.success(
+        property && isShortlet(property)
+          ? "Viewing requested successfully!"
+          : "Inspection requested successfully!",
+      );
     },
     onError: (err: Error) => {
       toast.error("Booking failed", { description: err.message });
@@ -133,6 +140,7 @@ export function PropertyDetail({ id }: { id: string }) {
   }
 
   const uniName = universityName(property.university);
+  const shortlet = isShortlet(property);
   const inspectionDates = getInspectionDates();
 
   const handleStartBooking = () => {
@@ -152,11 +160,11 @@ export function PropertyDetail({ id }: { id: string }) {
       {/* Back button */}
       <div className="mb-6">
         <Link
-          href="/properties"
+          href={shortlet ? "/properties?term=shortlet" : "/properties"}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 transition-colors hover:text-ink-900"
         >
           <ChevronLeft className="size-4" />
-          Back to all properties
+          {shortlet ? "Back to shortlets" : "Back to all properties"}
         </Link>
       </div>
 
@@ -175,6 +183,11 @@ export function PropertyDetail({ id }: { id: string }) {
               />
               <div className="absolute left-4 top-4 flex flex-wrap gap-2">
                 {property.verified && <VerifiedBadge />}
+                {shortlet && (
+                  <Badge tone="brand" className="bg-brand-600 text-white">
+                    <Moon aria-hidden="true" className="size-3" /> Shortlet
+                  </Badge>
+                )}
                 {uniName && (
                   <Badge tone="outline" className="bg-white/95 backdrop-blur font-medium">
                     {uniName} Proximity
@@ -229,13 +242,21 @@ export function PropertyDetail({ id }: { id: string }) {
                 <BedDouble className="size-4 text-brand-600" />
                 <span className="font-medium">{formatPropertyType(property.type)}</span>
               </div>
+              {shortlet && (
+                <div className="flex items-center gap-2 rounded-field bg-brand-50 px-3 py-1.5 text-brand-800">
+                  <Moon aria-hidden="true" className="size-4" />
+                  <span className="font-semibold">Shortlet · per night</span>
+                </div>
+              )}
               <div className="flex items-center gap-2 rounded-field bg-ink-50 px-3 py-1.5">
                 <Bath className="size-4 text-brand-600" />
                 <span className="font-medium">{property.bathrooms} Bathrooms</span>
               </div>
               <div className="flex items-center gap-2 rounded-field bg-ink-50 px-3 py-1.5">
                 <CalendarDays className="size-4 text-brand-600" />
-                <span className="font-medium">Available {formatDate(property.availableDate)}</span>
+                <span className="font-medium">
+                  {shortlet ? "Bookable from" : "Available"} {formatDate(property.availableDate)}
+                </span>
               </div>
             </div>
           </div>
@@ -290,8 +311,17 @@ export function PropertyDetail({ id }: { id: string }) {
           <Card className="p-6 sticky top-24 shadow-card">
             <div className="space-y-6">
               <div>
-                <span className="text-xs font-semibold text-ink-400 uppercase tracking-wider">Annual Rent</span>
-                <p className="text-3xl font-bold text-brand-900 mt-1">{formatRent(property.price)}</p>
+                <span className="text-xs font-semibold text-ink-400 uppercase tracking-wider">
+                  {shortlet ? "Shortlet · per night" : "Annual Rent"}
+                </span>
+                <p className="text-3xl font-bold text-brand-900 mt-1">
+                  {formatRent(property.price, property.rentalTerm)}
+                </p>
+                {shortlet && (
+                  <p className="mt-1 text-xs text-ink-500">
+                    Furnished short stay. Confirm dates, caution fee and check-in time with the host.
+                  </p>
+                )}
               </div>
 
               {/* Trust validation panel */}
@@ -301,7 +331,9 @@ export function PropertyDetail({ id }: { id: string }) {
                   <div>
                     <h4 className="text-sm font-semibold text-white">Trust Guarantee</h4>
                     <p className="text-xs text-brand-200 mt-0.5 leading-normal">
-                      This listing carries WALE Verification. The rent and specs have been confirmed in person by our student team.
+                      {shortlet
+                        ? "This listing carries WALE Verification. The address, host and nightly price have been confirmed in person."
+                        : "This listing carries WALE Verification. The rent and specs have been confirmed in person by our student team."}
                     </p>
                   </div>
                 </div>
@@ -309,26 +341,24 @@ export function PropertyDetail({ id }: { id: string }) {
                 <div className="border-t border-brand-800 pt-3 flex items-center justify-between text-xs">
                   <span className="text-brand-300">Listing source:</span>
                   <span className="font-semibold text-white">
-                    {property.source === "wale"
-                      ? "WALE Managed"
-                      : property.source === "landlord"
-                      ? "Direct Landlord"
-                      : "Verified Lawyer / Agent"}
+                    {formatSource(property.source)}
                   </span>
                 </div>
               </div>
 
               <div className="flex flex-col gap-3">
                 <Button size="lg" block onClick={handleStartBooking}>
-                  Request Inspection
+                  {shortlet ? "Request a viewing" : "Request Inspection"}
                 </Button>
                 <Button size="lg" tone="outline" block onClick={() => setIsContactOpen(true)}>
-                  Contact Landlord
+                  {shortlet ? "Contact host" : "Contact Landlord"}
                 </Button>
               </div>
 
               <p className="text-center text-xs text-ink-500">
-                Inspections are 100% free of charge. WALE does not charge agency commissions or viewing fees.
+                {shortlet
+                  ? "Viewings are free. Confirm dates, caution fee and check-in with the host before you pay."
+                  : "Inspections are 100% free of charge. WALE does not charge agency commissions or viewing fees."}
               </p>
             </div>
           </Card>
@@ -342,7 +372,7 @@ export function PropertyDetail({ id }: { id: string }) {
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-ink-100 p-5">
               <h3 className="text-lg font-bold text-ink-900">
-                {bookingStep === "dateTime" && "Select inspection slot"}
+                {bookingStep === "dateTime" && (shortlet ? "Select a viewing slot" : "Select inspection slot")}
                 {bookingStep === "confirm" && "Confirm request"}
                 {bookingStep === "success" && "Request submitted"}
               </h3>
@@ -418,8 +448,10 @@ export function PropertyDetail({ id }: { id: string }) {
 
               {bookingStep === "confirm" && (
                 <div className="space-y-5">
-                  <Alert tone="warning" title="Inspection Policies">
-                    Inspections are guided by accredited student hosts. Be present at the gate of the compound at your selected time slot.
+                  <Alert tone="warning" title={shortlet ? "Viewing notes" : "Inspection Policies"}>
+                    {shortlet
+                      ? "Meet the named host at the apartment. Confirm the nightly total, caution fee and check-in time before you pay anything."
+                      : "Inspections are guided by accredited student hosts. Be present at the gate of the compound at your selected time slot."}
                   </Alert>
 
                   <div className="rounded-card border p-4 bg-ink-50/50 space-y-3 text-sm">
@@ -480,7 +512,9 @@ export function PropertyDetail({ id }: { id: string }) {
                   <div className="space-y-2">
                     <h4 className="text-lg font-bold text-ink-900">Request Received</h4>
                     <p className="text-sm text-ink-600 max-w-sm">
-                      We have queued your inspection request. You can check the approval status in your student dashboard.
+                      {shortlet
+                        ? "We have queued your viewing request. The host will confirm the slot, then you can agree dates and check-in."
+                        : "We have queued your inspection request. You can check the approval status in your student dashboard."}
                     </p>
                   </div>
 
@@ -530,9 +564,15 @@ export function PropertyDetail({ id }: { id: string }) {
                   <h4 className="font-semibold text-ink-900">{property.landlord.name}</h4>
                   <p className="text-xs text-ink-500 uppercase tracking-wide font-medium mt-0.5">
                     {property.source === "landlord"
-                      ? "Property Owner"
+                      ? shortlet
+                        ? "Host"
+                        : "Property Owner"
+                      : property.source === "agent"
+                      ? "Agent / host"
                       : property.source === "wale"
                       ? "WALE Officer"
+                      : property.source === "tenant"
+                      ? "Outgoing tenant"
                       : "Verified Lawyer"}
                   </p>
                 </div>

@@ -42,7 +42,7 @@ export function MatchFinder() {
 
     async function loadProperties() {
       try {
-        const response = await fetch("/api/properties?page=1&pageSize=50", {
+        const response = await fetch("/api/properties?page=1&pageSize=50&term=yearly", {
           signal: controller.signal,
         });
         if (!response.ok) {

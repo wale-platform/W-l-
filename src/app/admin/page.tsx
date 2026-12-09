@@ -144,7 +144,7 @@ export default function AdminDashboard() {
               {(
                 [
                   ["student", "Students"],
-                  ["landlord", "Landlords"],
+                  ["landlord", "Landlords & agents"],
                   ["lawyer", "Property lawyers"],
                   ["tenant", "Outgoing tenants"],
                   ["admin", "Admins"],

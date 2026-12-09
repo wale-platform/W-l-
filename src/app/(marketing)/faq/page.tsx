@@ -4,7 +4,7 @@ import { Container, Section, SectionHeading } from "@/components/layout/Containe
 export const metadata: Metadata = {
   title: "FAQ",
   description:
-    "Frequently asked questions about WALE Housing — verification, pricing, inspections, and how the platform works.",
+    "Frequently asked questions about WALE Housing — verification, pricing, inspections, reliable shortlets, and how the platform works.",
 };
 
 const faqs = [
@@ -73,11 +73,32 @@ const faqs = [
     ],
   },
   {
+    category: "Shortlets",
+    questions: [
+      {
+        q: "Does WALE offer shortlets?",
+        a: "Yes. Alongside long-term rentals, WALE lists reliable shortlets — furnished apartments you can book by the night for exams, resumption, convocation, family visits, work trips or a few nights between leases. Browse them on the Shortlets page or pick \"Shortlets\" when searching.",
+      },
+      {
+        q: "How do you make sure a shortlet is reliable?",
+        a: "Shortlets go through the same checks as long-term homes. A shortlet with the WALE badge has been visited by our team, who confirmed the address, the host and that the photos match the apartment. Each listing names the landlord or agent hosting it and states what is included, such as backup power, Wi-Fi and security.",
+      },
+      {
+        q: "How are shortlets priced?",
+        a: "Shortlet prices are shown per night, while long-term rent is shown per year, so you can always tell them apart. Confirm the total for your dates, any caution (refundable) deposit, and check-in and check-out times with the host before you pay. Never pay before confirming the host and the apartment — if anyone pressures you to, report the listing.",
+      },
+    ],
+  },
+  {
     category: "Agents and landlords",
     questions: [
       {
         q: "Can I list my property on WALE?",
-        a: "Yes. If you are a landlord with property near one of the universities we cover, or an agent with access to verified listings, get in touch through the contact form. We will send you the onboarding steps and the verification schedule. Listing fees are paid annually and cover verification visits.",
+        a: "Yes. Landlords and agents can create a \"Landlord / Agent\" account and upload any type of apartment — single rooms, self-contains, mini flats, flats, duplexes, bungalows, serviced apartments and more — for yearly rent or as a shortlet. On the upload form, say whether you are the owner or an agent so renters know who they are dealing with. New listings are verified by our team before they carry the WALE badge.",
+      },
+      {
+        q: "Can I list my apartment as a shortlet?",
+        a: "Yes. When you upload a property, choose \"Shortlet\" and enter the price per night. Describe the furnishing, power backup, Wi-Fi, check-in times and any caution fee so guests know exactly what to expect.",
       },
       {
         q: "How do I become a WALE verification agent?",

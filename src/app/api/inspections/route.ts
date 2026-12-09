@@ -106,23 +106,25 @@ export async function POST(request: Request) {
     }
 
     const id = newId("insp");
+    const rentalTerm = listing.rentalTerm === "shortlet" ? "shortlet" : "yearly";
+    const visitWord = rentalTerm === "shortlet" ? "viewing" : "inspection";
     const rows = (await sql`
-      INSERT INTO inspections (id, property_id, property_title, property_image, property_price, owner_id, requester_id, preferred_date, time_slot)
+      INSERT INTO inspections (id, property_id, property_title, property_image, property_price, rental_term, owner_id, requester_id, preferred_date, time_slot)
       VALUES (${id}, ${propertyId}, ${listing.title.slice(0, 150)}, ${listing.images[0] ?? null}, ${listing.price},
-              ${ownerId}, ${auth.id}, ${date}, ${time.trim()})
+              ${rentalTerm}, ${ownerId}, ${auth.id}, ${date}, ${time.trim()})
       RETURNING *
     `) as InspectionRow[];
 
-    await logActivity(auth.id, "inspection.requested", `${auth.fullName} requested an inspection of "${listing.title}" on ${date}, ${time.trim()}`, { type: "inspection", id });
+    await logActivity(auth.id, "inspection.requested", `${auth.fullName} requested a ${visitWord} of "${listing.title}" on ${date}, ${time.trim()}`, { type: "inspection", id });
     await notify(auth.id, {
-      title: "Inspection requested",
-      body: `Your request to inspect "${listing.title}" on ${date} (${time.trim()}) has been sent. We'll notify you when it's confirmed.`,
+      title: rentalTerm === "shortlet" ? "Viewing requested" : "Inspection requested",
+      body: `Your request to ${rentalTerm === "shortlet" ? "view" : "inspect"} "${listing.title}" on ${date} (${time.trim()}) has been sent. We'll notify you when it's confirmed.`,
       link: "/student",
     });
 
     const message = {
-      title: "New inspection request",
-      body: `${auth.fullName} would like to inspect "${listing.title}" on ${date} (${time.trim()}).`,
+      title: rentalTerm === "shortlet" ? "New viewing request" : "New inspection request",
+      body: `${auth.fullName} would like to ${rentalTerm === "shortlet" ? "view" : "inspect"} "${listing.title}" on ${date} (${time.trim()}).`,
     };
     if (ownerId) {
       const owner = (await sql`SELECT role FROM users WHERE id = ${ownerId}`) as { role: "landlord" | "lawyer" | "tenant" }[];

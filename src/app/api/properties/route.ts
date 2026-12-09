@@ -38,6 +38,10 @@ function matches(property: Property, params: URLSearchParams): boolean {
   const type = params.get("type");
   if (type && property.type !== type) return false;
 
+  // "shortlet" or "yearly"; listings without a term are long-term rent.
+  const term = params.get("term");
+  if (term && (property.rentalTerm ?? "yearly") !== term) return false;
+
   const minPrice = params.get("minPrice");
   if (minPrice && property.price < Number(minPrice)) return false;
 
@@ -205,18 +209,22 @@ export async function POST(request: Request) {
   }
 
   const propertyId = newId("lst"); // matches DB_LISTING_PREFIX
-  const source = user.role as (typeof LISTING_ROLES)[number];
+  // Landlord accounts are shared by owners and agents; they say which.
+  const source =
+    user.role === "landlord" && input.listedAs === "agent"
+      ? "agent"
+      : (user.role as (typeof LISTING_ROLES)[number]);
 
   try {
     const sql = getSql();
     await sql`
       INSERT INTO properties (
-        id, owner_id, source, title, description, price, type, bedrooms, bathrooms,
+        id, owner_id, source, title, description, price, rental_term, type, bedrooms, bathrooms,
         address, city, state, university, available_date, amenities,
         contact_name, contact_phone, contact_email
       ) VALUES (
         ${propertyId}, ${user.id}, ${source}, ${input.title}, ${input.description},
-        ${input.price}, ${input.type}, ${input.bedrooms}, ${input.bathrooms},
+        ${input.price}, ${input.rentalTerm}, ${input.type}, ${input.bedrooms}, ${input.bathrooms},
         ${input.address}, ${input.city}, ${input.state}, ${input.university || null},
         ${input.availableDate}, ${JSON.stringify(input.amenities)}::jsonb,
         ${input.contactName ?? user.fullName},
@@ -239,7 +247,7 @@ export async function POST(request: Request) {
       throw error;
     }
 
-    await logActivity(user.id, "listing.created", `${user.fullName} submitted "${input.title}"`, { type: "listing", id: propertyId });
+    await logActivity(user.id, "listing.created", `${user.fullName} submitted ${input.rentalTerm === "shortlet" ? "shortlet " : ""}"${input.title}"`, { type: "listing", id: propertyId });
     await notify(user.id, {
       title: "Listing submitted",
       body: `"${input.title}" is pending verification. We'll let you know once a WALE agent has checked it.`,

@@ -1,4 +1,4 @@
-import type { AuthRole, Payout, PropertyType } from "./schemas";
+import type { AuthRole, Payout, PropertyType, RentalTerm } from "./schemas";
 
 /** Client for the admin-only `/api/admin/*` endpoints. Money is in kobo. */
 
@@ -37,6 +37,7 @@ export interface AdminListing {
   id: string;
   title: string;
   price: number;
+  rentalTerm: RentalTerm;
   type: PropertyType;
   location: string;
   university: string | null;

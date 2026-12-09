@@ -5,7 +5,7 @@ import type { SearchParams as SearchParamsType } from "@/lib/api/schemas";
 export const metadata: Metadata = {
   title: "Browse Homes",
   description:
-    "Search verified student housing near Nigerian universities. Filter by budget, university, apartment type, and verification status.",
+    "Search verified homes and reliable shortlets near Nigerian universities. Filter by stay type, budget, university, apartment type, and verification status.",
 };
 
 /** Faster than `searchParams[key]` once for each field. */
@@ -32,6 +32,9 @@ export default async function PropertiesPage({
 
   const type = first(searchParams?.type);
   if (type) initialParams.type = type as SearchParamsType["type"];
+
+  const term = first(searchParams?.term);
+  if (term === "shortlet" || term === "yearly") initialParams.term = term;
 
   const verifiedOnly = first(searchParams?.verifiedOnly);
   if (verifiedOnly) initialParams.verifiedOnly = verifiedOnly === "true";

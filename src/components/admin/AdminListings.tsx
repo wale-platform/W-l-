@@ -18,7 +18,7 @@ import {
 import { Badge, Button, ConfirmDialog, ErrorState, toast } from "@/components/ui";
 import { adminApi, type AdminListing } from "@/lib/api/admin";
 import { propertyApi } from "@/lib/api/property";
-import { formatNaira, formatPropertyType } from "@/lib/utils/format";
+import { formatPropertyType, formatRent } from "@/lib/utils/format";
 
 type StatusFilter = "" | "pending" | "verified";
 
@@ -108,7 +108,7 @@ export function AdminListings({ initialStatus = "" }: { initialStatus?: StatusFi
                         )}
                       </p>
                       <p className="mt-0.5 truncate text-xs text-ink-500">
-                        {formatPropertyType(listing.type)} · {formatNaira(listing.price)}/yr · {listing.location}
+                        {listing.rentalTerm === "shortlet" ? "Shortlet · " : ""}{formatPropertyType(listing.type)} · {formatRent(listing.price, listing.rentalTerm)} · {listing.location}
                       </p>
                       <p className="mt-0.5 truncate text-xs text-ink-500">
                         By {listing.owner.name} ({listing.source}) · {listing.owner.email} · {listing.owner.phone}

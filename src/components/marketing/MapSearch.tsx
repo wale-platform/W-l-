@@ -11,7 +11,7 @@ import type {
   Popup,
 } from "leaflet";
 import { z } from "zod";
-import { propertyListResponseSchema, type Property } from "@/lib/api/schemas";
+import { propertyListResponseSchema, type Property, type RentalTerm } from "@/lib/api/schemas";
 import { formatRent } from "@/lib/utils/format";
 
 const routeResponseSchema = z.object({
@@ -78,6 +78,7 @@ type MapListing = Pick<
   | "id"
   | "title"
   | "price"
+  | "rentalTerm"
   | "address"
   | "city"
   | "coordinates"
@@ -218,7 +219,13 @@ function formatRouteDuration(seconds: number) {
  */
 const DEFAULT_VIEW = { center: [8.4905, 4.5850] as [number, number], zoom: 12 };
 
-export function MapSearch({ initialLocation = "" }: { initialLocation?: string }) {
+export function MapSearch({
+  initialLocation = "",
+  initialTerm = "",
+}: {
+  initialLocation?: string;
+  initialTerm?: RentalTerm | "";
+}) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<LeafletMap | null>(null);
   const propertyMarkers = useRef<LayerGroup | null>(null);
@@ -234,6 +241,7 @@ export function MapSearch({ initialLocation = "" }: { initialLocation?: string }
   const leaflet = useRef<typeof import("leaflet") | null>(null);
   const lastInitialLocation = useRef<string | null>(null);
   const [location, setLocation] = useState(initialLocation);
+  const [term, setTerm] = useState<RentalTerm | "">(initialTerm);
   const [searchPoint, setSearchPoint] = useState<SearchPoint | null>(null);
   const [properties, setProperties] = useState<MapListing[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -553,6 +561,7 @@ export function MapSearch({ initialLocation = "" }: { initialLocation?: string }
                 id,
                 title,
                 price,
+                rentalTerm,
                 address,
                 city,
                 coordinates,
@@ -563,6 +572,7 @@ export function MapSearch({ initialLocation = "" }: { initialLocation?: string }
                 id,
                 title,
                 price,
+                rentalTerm,
                 address,
                 city,
                 coordinates,
@@ -707,10 +717,10 @@ export function MapSearch({ initialLocation = "" }: { initialLocation?: string }
       title.textContent = property.title;
       const details = document.createElement("p");
       details.className = "wale-map-popup-details";
-      details.textContent = `${property.address}, ${property.city} · ${formatRent(property.price)}`;
+      details.textContent = `${property.address}, ${property.city} · ${formatRent(property.price, property.rentalTerm)}`;
       const price = document.createElement("span");
       price.className = "wale-map-popup-price";
-      price.textContent = formatRent(property.price);
+      price.textContent = formatRent(property.price, property.rentalTerm);
       content.append(statusBadge, title, details, price);
       propertyLink.append(content);
       const directions = document.createElement("button");
@@ -1153,7 +1163,7 @@ export function MapSearch({ initialLocation = "" }: { initialLocation?: string }
                         {property.address}, {property.city}
                       </span>
                       <span className="mt-1 block text-sm font-bold text-brand-800">
-                        {formatRent(property.price)}
+                        {formatRent(property.price, property.rentalTerm)}
                       </span>
                     </span>
                   </Link>
