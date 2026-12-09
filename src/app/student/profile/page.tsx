@@ -61,8 +61,10 @@ export default function StudentProfilePage() {
       queryClient.setQueryData(["studentProfile"], data.profile);
       reset(data.profile); // reset isDirty state
     },
-    onError: (err: any) => {
-      toast.error("Save failed", { description: err.message });
+    onError: (error: unknown) => {
+      toast.error("Save failed", {
+        description: error instanceof Error ? error.message : "An error occurred.",
+      });
     },
   });
 
@@ -93,7 +95,7 @@ export default function StudentProfilePage() {
 
       {mutation.isError && (
         <Alert tone="danger" title="Save Failed">
-          {mutation.error.message}
+          {mutation.error instanceof Error ? mutation.error.message : "An error occurred."}
         </Alert>
       )}
 

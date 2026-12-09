@@ -2,9 +2,9 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Container, Section, SectionHeading } from "@/components/layout/Container";
-import { Button, Card, CardBody, CardHeader, CardTitle, Badge, toast } from "@/components/ui";
+import { Button, Card, CardBody, Badge, toast } from "@/components/ui";
 import { inspectionsApi, type InspectionStatus } from "@/lib/api/inspections";
-import { Calendar, Clock, Check, X, MapPin } from "lucide-react";
+import { Calendar, Clock, Check, X } from "lucide-react";
 import { formatRent } from "@/lib/utils/format";
 
 export default function InspectionsPage() {
@@ -26,8 +26,10 @@ export default function InspectionsPage() {
       });
       queryClient.invalidateQueries({ queryKey: ["landlordInspections"] });
     },
-    onError: (err: any) => {
-      toast.error("Action failed", { description: err.message || "An error occurred." });
+    onError: (error: unknown) => {
+      toast.error("Action failed", {
+        description: error instanceof Error ? error.message : "An error occurred.",
+      });
     },
   });
 

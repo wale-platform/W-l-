@@ -68,9 +68,9 @@ export default function LawyerUploadPropertyPage() {
         description: "The property listing has been submitted successfully and is pending review.",
       });
       router.push("/lawyer");
-    } catch (err: any) {
+    } catch (error: unknown) {
       toast.error("Submission failed", {
-        description: err.message || "An error occurred while uploading the property.",
+        description: error instanceof Error ? error.message : "An error occurred while uploading the property.",
       });
     } finally {
       setIsLoading(false);
