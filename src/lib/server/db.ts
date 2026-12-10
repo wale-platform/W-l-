@@ -67,6 +67,16 @@ async function createSchema() {
   `;
   await sql`CREATE INDEX IF NOT EXISTS sessions_user_id_idx ON sessions (user_id)`;
 
+  await sql`
+    CREATE TABLE IF NOT EXISTS assistant_usage (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      window_started_at TIMESTAMPTZ NOT NULL,
+      request_count INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (user_id, window_started_at)
+    )
+  `;
+  await sql`CREATE INDEX IF NOT EXISTS assistant_usage_window_idx ON assistant_usage (window_started_at)`;
+
   await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ`;
 
   // Single-use links emailed to users (password reset, email verification).

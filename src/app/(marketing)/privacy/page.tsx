@@ -70,6 +70,18 @@ const sections: LegalSection[] = [
           </li>
           <li className="flex flex-col gap-1">
             <span className="font-semibold text-ink-900">
+              AI assistant questions and voice
+            </span>
+            <span>
+              If you use Ask WALE, your question and any voice recording are
+              sent to Google to transcribe the audio, generate a reply, and
+              create speech. WALE does not save recordings, transcripts, or chat
+              messages. We keep a limited per-account usage counter to control
+              service usage.
+            </span>
+          </li>
+          <li className="flex flex-col gap-1">
+            <span className="font-semibold text-ink-900">
               Log data
             </span>
             <span>
@@ -92,8 +104,11 @@ const sections: LegalSection[] = [
           </li>
         </ul>
         <p>
-          We do not collect sensitive personal data (biometrics, health data,
-          religion, or ethnicity) and we never store payment-card details —
+          We do not ask for sensitive personal data, and we do not use voice
+          recordings to identify you. If you choose to speak sensitive details
+          to Ask WALE, the recording and transcript are processed by Google as
+          described below; please avoid including information you do not want
+          processed by those services. We never store payment-card details —
           because no payments flow through WALE.
         </p>
       </>
@@ -147,6 +162,12 @@ const sections: LegalSection[] = [
             to use that data only for the purpose we specify.
           </li>
           <li>
+            <strong>Google AI services.</strong> If you use Ask WALE, Google
+            processes your audio, question, and reply through its Speech-to-Text,
+            Gemini, and Text-to-Speech services. Google&apos;s own terms and
+            privacy practices apply to that processing.
+          </li>
+          <li>
             <strong>Law enforcement.</strong> We will comply with a valid
             court order or statutory demand under Nigerian law. We will also
             disclose information if we believe disclosure is necessary to
@@ -177,6 +198,10 @@ const sections: LegalSection[] = [
             Inspection request records — 12 months from the request date.
           </li>
           <li>Contact form threads — 24 months from the last message.</li>
+          <li>
+            Assistant usage counters — stale counters are removed the next time
+            the assistant is used after they expire.
+          </li>
           <li>Server logs — 30 days, rotated automatically.</li>
         </ul>
       </>
@@ -313,7 +338,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      updated="1 August 2026"
+      updated="10 December 2026"
       intro="We handle your data the way we would want ours handled — with care, for clear reasons, and never sold or shared beyond what is needed to run the platform. This policy explains exactly what that means."
       sections={sections}
     />

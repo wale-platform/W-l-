@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { QueryProvider } from "@/components/providers/QueryProvider";
+import { VoiceAssistant } from "@/components/assistant/VoiceAssistant";
 import { Toaster } from "@/components/ui/Toast";
 import { siteConfig } from "@/config/site";
 
@@ -84,6 +85,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
         <QueryProvider>
           {children}
+          <VoiceAssistant />
           <Toaster />
         </QueryProvider>
       </body>

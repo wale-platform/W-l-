@@ -57,6 +57,24 @@ forwarded to `CONTACT_INBOX_EMAIL` (defaulting to the public contact address
 in `src/config/site.ts`) with Reply-To set to the sender.
 Keep `.env.local` private; it is ignored by Git.
 
+### AI voice assistant
+
+The site-wide **Ask WALE** assistant is available to signed-in users. Users can
+ask by voice or text and choose English, Hausa, Igbo, or Yoruba for the reply.
+It sends recordings to Google Cloud Speech-to-Text, questions to the Gemini API,
+and replies to Google Cloud Text-to-Speech. WALE does not save audio,
+transcripts, or chat messages. The assistant is limited to 20 questions per
+account per hour. If Google has no voice for a chosen language, the text stays
+in that language and playback uses an English voice.
+
+Configure `GOOGLE_GEMINI_API_KEY` and `GOOGLE_CLOUD_SERVICE_ACCOUNT_JSON` in
+`.env.local` and in the production secret store. The service account needs
+permissions to use the Cloud Speech-to-Text and Text-to-Speech APIs; enable
+both APIs and billing for its Google Cloud project. Enable the Gemini API for
+the API key. Never expose these credentials through `NEXT_PUBLIC_` variables.
+Microphone access requires HTTPS in production (localhost is allowed for
+development).
+
 ```bash
 npm run dev
 ```
